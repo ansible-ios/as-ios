@@ -5,23 +5,20 @@ import SwiftSignalKit
 
 
 func addSynchronizeSavedStickersOperation(transaction: Transaction, operation: SynchronizeSavedStickersOperationContent) {
-    let tag: PeerOperationLogTag = OperationLogTags.SynchronizeSavedStickers
-    let peerId = PeerId(0)
-    
-    var topOperation: (SynchronizeSavedStickersOperation, Int32)?
-    transaction.operationLogEnumerateEntries(peerId: peerId, tag: tag, { entry in
-        if let operation = entry.contents as? SynchronizeSavedStickersOperation {
-            topOperation = (operation, entry.tagLocalIndex)
-        }
-        return false
-    })
-    
-    if let (topOperation, topLocalIndex) = topOperation, case .sync = topOperation.content {
-        let _ = transaction.operationLogRemoveEntry(peerId: peerId, tag: tag, tagLocalIndex: topLocalIndex)
+    let mutation: SynchronizeSavedStickersOperation?
+    switch operation {
+    case .sync:
+        mutation = nil
+    case .add, .remove:
+        mutation = SynchronizeSavedStickersOperation(content: operation)
     }
-    
-    transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: SynchronizeSavedStickersOperation(content: operation))
-    transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: SynchronizeSavedStickersOperation(content: .sync))
+    enqueueSavedMediaOperation(transaction: transaction, tag: OperationLogTags.SynchronizeSavedStickers,
+        mutation: mutation, sync: SynchronizeSavedStickersOperation(content: .sync), isSync: { entry in
+            guard let operation = entry as? SynchronizeSavedStickersOperation, case .sync = operation.content else {
+                return false
+            }
+            return true
+        })
 }
 
 public enum AddSavedStickerError {

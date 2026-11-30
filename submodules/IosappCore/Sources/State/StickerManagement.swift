@@ -50,6 +50,40 @@ private func hashForIdsReverse(_ ids: [Int64], unreadIds: [Int64]) -> Int64 {
     return Int64(bitPattern: acc)
 }
 
+// Keep one read at the end of the queue. Older clients could accumulate runs
+// of identical reads while the operation worker was suspended.
+func enqueueSavedMediaOperation(transaction: Transaction, tag: PeerOperationLogTag,
+                                mutation: PostboxCoding?, sync: PostboxCoding,
+                                isSync: (PostboxCoding) -> Bool) {
+    let peerId = PeerId(0)
+    var trailingSync: Int32?
+    var obsolete: [Int32] = []
+    transaction.operationLogEnumerateEntries(peerId: peerId, tag: tag, { entry in
+        if isSync(entry.contents) {
+            if trailingSync == nil {
+                trailingSync = entry.tagLocalIndex
+            } else {
+                obsolete.append(entry.tagLocalIndex)
+            }
+        } else {
+            trailingSync = nil
+        }
+        return true
+    })
+    if mutation != nil, let trailingSync {
+        obsolete.append(trailingSync)
+    }
+    for index in obsolete {
+        let _ = transaction.operationLogRemoveEntry(peerId: peerId, tag: tag, tagLocalIndex: index)
+    }
+    if let mutation {
+        transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: mutation)
+    } else if trailingSync != nil {
+        return
+    }
+    transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: sync)
+}
+
 func manageStickerPacks(network: Network, postbox: Postbox) -> Signal<Void, NoError> {
     return (postbox.transaction { transaction -> Void in
         addSynchronizeInstalledStickerPacksOperation(transaction: transaction, namespace: .stickers, content: .sync, noDelay: false)

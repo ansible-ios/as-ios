@@ -4,23 +4,20 @@ import SwiftSignalKit
 
 
 func addSynchronizeSavedGifsOperation(transaction: Transaction, operation: SynchronizeSavedGifsOperationContent) {
-    let tag: PeerOperationLogTag = OperationLogTags.SynchronizeSavedGifs
-    let peerId = PeerId(0)
-    
-    var topOperation: (SynchronizeSavedGifsOperation, Int32)?
-    transaction.operationLogEnumerateEntries(peerId: peerId, tag: tag, { entry in
-        if let operation = entry.contents as? SynchronizeSavedGifsOperation {
-            topOperation = (operation, entry.tagLocalIndex)
-        }
-        return false
-    })
-    
-    if let (topOperation, topLocalIndex) = topOperation, case .sync = topOperation.content {
-        let _ = transaction.operationLogRemoveEntry(peerId: peerId, tag: tag, tagLocalIndex: topLocalIndex)
+    let mutation: SynchronizeSavedGifsOperation?
+    switch operation {
+    case .sync:
+        mutation = nil
+    case .add, .remove:
+        mutation = SynchronizeSavedGifsOperation(content: operation)
     }
-    
-    transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: SynchronizeSavedGifsOperation(content: operation))
-    transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: SynchronizeSavedGifsOperation(content: .sync))
+    enqueueSavedMediaOperation(transaction: transaction, tag: OperationLogTags.SynchronizeSavedGifs,
+        mutation: mutation, sync: SynchronizeSavedGifsOperation(content: .sync), isSync: { entry in
+            guard let operation = entry as? SynchronizeSavedGifsOperation, case .sync = operation.content else {
+                return false
+            }
+            return true
+        })
 }
 
 public func getIsGifSaved(transaction: Transaction, mediaId: MediaId) -> Bool {
