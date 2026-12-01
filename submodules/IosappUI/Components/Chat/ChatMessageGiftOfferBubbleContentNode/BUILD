@@ -29,6 +29,7 @@ swift_library(
         "//submodules/IosappUI/Components/Chat/ChatMessageItemCommon",
         "//submodules/IosappUI/Components/TextNodeWithEntities",
         "//submodules/IosappUI/Components/Gifts/GiftItemComponent",
+        "//submodules/IosappUI/Components/TextLoadingEffect",
     ],
     visibility = [
         "//visibility:public",

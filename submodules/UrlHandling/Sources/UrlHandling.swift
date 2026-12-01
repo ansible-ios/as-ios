@@ -150,6 +150,7 @@ public enum ParsedInternalUrl {
     case collectible(slug: String)
     case auction(slug: String)
     case oauth(url: String)
+    case botInvite(username: String)
     case createBot(parentBot: String, username: String?, title: String?)
     case textStyle(slug: String)
     case externalUrl(url: String)
@@ -666,6 +667,8 @@ public func parseInternalUrl(sharedContext: SharedAccountContext, context: Accou
                         }
                     }
                     return .createBot(parentBot: parentBot, username: username, title: title)
+                } else if pathComponents.count == 2 && pathComponents[0] == "botinvite" {
+                    return .botInvite(username: pathComponents[1])
                 } else if pathComponents.count >= 2 && pathComponents[0] == "addstyle" {
                     return .textStyle(slug: pathComponents[1])
                 } else if pathComponents[0] == "m" {
@@ -1439,6 +1442,20 @@ private func resolveInternalUrl(context: AccountContext, url: ParsedInternalUrl)
             return .single(.result(.externalUrl(url)))
         case let .oauth(url):
             return .single(.result(.oauth(url: url)))
+        case let .botInvite(username):
+            return context.engine.peers.resolvePeerByName(name: username, referrer: nil)
+            |> mapToSignal { result -> Signal<ResolveInternalUrlResult, NoError> in
+                switch result {
+                case .progress:
+                    return .single(.progress)
+                case let .result(peer):
+                    if let peer {
+                        return .single(.result(.botInvite(peerId: peer.id)))
+                    } else {
+                        return .single(.result(.inaccessiblePeer))
+                    }
+                }
+            }
         case let .createBot(parentBotName, username, title):
             return context.engine.peers.resolvePeerByName(name: parentBotName, referrer: nil)
             |> mapToSignal { result -> Signal<ResolveInternalUrlResult, NoError> in

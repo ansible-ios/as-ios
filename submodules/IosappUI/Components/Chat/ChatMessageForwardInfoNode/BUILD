@@ -26,6 +26,9 @@ swift_library(
         "//submodules/IosappUI/Components/MultiAnimationRenderer",
         "//submodules/IosappUI/Components/TextLoadingEffect",
         "//submodules/AvatarNode",
+        "//submodules/ComponentFlow",
+        "//submodules/IosappUI/Components/EmojiStatusComponent",
+        "//submodules/IosappUI/Components/Chat/ChatMessageItemCommon",
     ],
     visibility = [
         "//visibility:public",

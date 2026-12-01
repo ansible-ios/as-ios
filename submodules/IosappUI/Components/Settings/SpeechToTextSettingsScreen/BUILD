@@ -1,0 +1,46 @@
+load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library")
+
+swift_library(
+    name = "SpeechToTextSettingsScreen",
+    module_name = "SpeechToTextSettingsScreen",
+    srcs = glob([
+        "Sources/**/*.swift",
+    ]),
+    copts = [
+        "-warnings-as-errors",
+    ],
+    deps = [
+        "//submodules/Display",
+        "//submodules/AsyncDisplayKit",
+        "//submodules/IosappCore",
+        "//submodules/SSignalKit/SwiftSignalKit",
+        "//submodules/IosappPresentationData",
+        "//submodules/IosappUIPreferences",
+        "//submodules/AccountContext",
+        "//submodules/PresentationDataUtils",
+        "//submodules/IosappStringFormatting",
+        "//submodules/TextFormat",
+        "//submodules/Markdown",
+        "//submodules/AppBundle",
+        "//submodules/ContextUI",
+        "//submodules/ComponentFlow",
+        "//submodules/Components/ViewControllerComponent",
+        "//submodules/Components/SheetComponent",
+        "//submodules/Components/BundleIconComponent",
+        "//submodules/Components/MultilineTextComponent",
+        "//submodules/Components/BalancedTextComponent",
+        "//submodules/IosappUI/Components/ListSectionComponent",
+        "//submodules/IosappUI/Components/ListActionItemComponent",
+        "//submodules/IosappUI/Components/ButtonComponent",
+        "//submodules/IosappUI/Components/LottieComponent",
+        "//submodules/IosappUI/Components/GlassBarButtonComponent",
+        "//submodules/AudioBlob",
+        "//submodules/IosappUI/Components/ChatTextInputMediaRecordingButton",
+        "//submodules/IosappUI/Components/Chat/ChatInputDictation",
+        "//submodules/IosappUI/Components/Chat/ChatInputDictationEngine",
+        "//submodules/UndoUI",
+    ],
+    visibility = [
+        "//visibility:public",
+    ],
+)

@@ -18,6 +18,7 @@ swift_library(
         "//submodules/IosappUI/Components/AnimationCache:AnimationCache",
         "//submodules/IosappUI/Components/MultiAnimationRenderer:MultiAnimationRenderer",
         "//submodules/InvisibleInkDustNode:InvisibleInkDustNode",
+        "//submodules/ComponentFlow:ComponentFlow",
     ],
     visibility = [
         "//visibility:public",

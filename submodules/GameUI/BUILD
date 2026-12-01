@@ -16,7 +16,6 @@ swift_library(
         "//submodules/IosappCore:IosappCore",
         "//submodules/IosappPresentationData:IosappPresentationData",
         "//submodules/AccountContext:AccountContext",
-        "//submodules/ShareController:ShareController",
         "//submodules/UndoUI:UndoUI",
     ],
     visibility = [

@@ -10,7 +10,9 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        "//submodules/IosappUI/Components/CoreList:CoreList",
         "//submodules/IosappAudio:IosappAudio",
+        "//submodules/AudioFeatureExtraction",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/TemporaryCachedPeerDataManager:TemporaryCachedPeerDataManager",
         "//submodules/DeviceLocationManager:DeviceLocationManager",

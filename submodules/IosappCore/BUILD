@@ -5,13 +5,19 @@ load("@build_bazel_rules_apple//apple/testing/default_runner:ios_test_runner.bzl
 swift_library(
     name = "IosappCore",
     module_name = "IosappCore",
-    srcs = glob([
-        "Sources/**/*.swift",
-    ]),
+    # Sources/**/SwiftPMGenerated holds the SwiftPM copy of the Lean core's Swift bindings
+    # (SyncCore/generate-swiftpm.sh); Bazel uses the copy it generates itself.
+    srcs = glob(
+        ["Sources/**/*.swift"],
+        exclude = ["Sources/**/SwiftPMGenerated/**"],
+    ) + ["//submodules/IosappCore/SyncCore:SyncCoreBindingsSwift"],
     copts = [
         "-warnings-as-errors",
+        "-DTELEGRAM_NEWS_FEED_API",
+        "-DTELEGRAM_BOT_PROFILE_WIDGET_API",
     ],
     deps = [
+        "//submodules/IosappCore/SyncCore:LeanSyncCoreC",
         "//submodules/IosappApi:IosappApi",
         "//submodules/MtProtoKit:MtProtoKit",
         "//submodules/MediaPreuploadRegistry:MediaPreuploadRegistry",
@@ -41,9 +47,16 @@ swift_library(
     testonly = True,
     srcs = glob([
         "Tests/**/*.swift",
-    ]),
+    ]) + ["//submodules/IosappCore/SyncCore:SyncModelBindingsSwift"],
+    copts = [
+        "-DTELEGRAM_NEWS_FEED_API",
+        "-DTELEGRAM_BOT_PROFILE_WIDGET_API",
+    ],
     deps = [
         ":IosappCore",
+        # The Lean model server (SyncCore/Model/), for ServerModelDifferentialTests.
+        "//submodules/IosappCore/SyncCore:LeanSyncCoreC",
+        "//submodules/IosappCore/SyncCore:LeanSyncModelC",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/IosappApi:IosappApi",
         "//submodules/Utils/RangeSet:RangeSet",
@@ -62,8 +75,11 @@ ios_test_runner(
     os_version = "26.5",
 )
 
+# With the truth sessions' outbox steps on (M6b) the suites run about 13 minutes (old path) and over 15 (core path:
+# TruthFlipTests' 200 default seeds alone take 9), past a long test's 900 s: eternal (3600 s).
 ios_unit_test(
     name = "IosappCoreTests",
+    timeout = "eternal",
     minimum_os_version = "15.0",
     runner = ":IosappCoreTestRunner",
     deps = [
@@ -71,5 +87,21 @@ ios_unit_test(
     ],
     visibility = [
         "//visibility:public",
+    ],
+)
+
+# The same tests with every AccountStateManager on the Lean sync core's path (`useLeanSyncCore`, read from
+# LEAN_SYNC_CORE by StateSyncFixture and the tests that build a manager themselves; LeanSyncCoreHostTests run only
+# here). docs/superpowers/plans/2026-10-27-lean-sync-core-m2a/run-core-tests.sh runs it by class.
+ios_unit_test(
+    name = "IosappCoreTestsLeanSyncCore",
+    timeout = "eternal",
+    minimum_os_version = "15.0",
+    runner = ":IosappCoreTestRunner",
+    env = {
+        "LEAN_SYNC_CORE": "1",
+    },
+    deps = [
+        ":IosappCoreTestsLib",
     ],
 )

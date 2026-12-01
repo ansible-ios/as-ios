@@ -23,6 +23,7 @@ swift_library(
         "//submodules/IosappUI/Components/PeerInfo/PeerInfoPaneNode",
         "//submodules/DeleteChatPeerActionSheetItem",
         "//submodules/UndoUI",
+        "//submodules/IosappUI/Components/AlertComponent",
     ],
     visibility = [
         "//visibility:public",

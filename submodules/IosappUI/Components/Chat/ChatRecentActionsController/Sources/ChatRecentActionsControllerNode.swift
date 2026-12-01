@@ -1681,7 +1681,9 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                             })
                         })
                     case let .localization(identifier):
-                        strongSelf.presentController(LanguageLinkPreviewController(context: strongSelf.context, identifier: identifier), .window(.root), nil)
+                        presentLanguageLinkPreview(context: strongSelf.context, identifier: identifier, present: { [weak self] controller in
+                            self?.presentController(controller, .window(.root), nil)
+                        })
                     case .proxy, .confirmationCode, .cancelAccountReset, .share:
                         strongSelf.context.sharedContext.openResolvedUrl(result, context: strongSelf.context, urlContext: .generic, navigationController: strongSelf.getNavigationController(), forceExternal: false, forceUpdate: false, openPeer: { peer, _ in
                             if let strongSelf = self {
@@ -1737,7 +1739,7 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                         break
                     case .sendGift:
                         break
-                    case .chats, .contacts, .compose, .postStory, .settings, .unknownDeepLink, .oauth, .createBot, .textStyle, .webProxy:
+                    case .chats, .contacts, .compose, .postStory, .settings, .unknownDeepLink, .oauth, .createBot, .botInvite, .textStyle, .webProxy:
                         break
                 }
             }

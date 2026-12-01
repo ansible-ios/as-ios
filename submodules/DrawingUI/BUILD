@@ -111,6 +111,7 @@ swift_library(
         "//submodules/IosappUI/Components/StickerPickerScreen",
         "//submodules/IosappUI/Components/MediaEditor/ImageObjectSeparation",
         "//submodules/IosappUI/Components/MediaEditor/ImageInpainting",
+        "//submodules/IosappUI/Components/MediaEditor/StoryCaptionsModel",
         "//submodules/IosappUI/Components/SaveProgressScreen",
         "//submodules/IosappUI/Components/SegmentControlComponent",
         "//submodules/IosappUI/Components/GlassBarButtonComponent",

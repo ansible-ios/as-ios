@@ -48,6 +48,8 @@ swift_library(
         "//submodules/Utils/DeviceModel",
         "//submodules/PresentationDataUtils",
         "//submodules/IosappUI/Components/GlassBarButtonComponent",
+        "//submodules/ComponentFlow",
+        "//submodules/IosappUI/Components/AlertComponent",
     ],
     visibility = [
         "//visibility:public",

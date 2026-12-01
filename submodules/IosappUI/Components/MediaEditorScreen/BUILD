@@ -76,6 +76,9 @@ swift_library(
         "//submodules/SaveToCameraRoll",
         "//submodules/IosappUI/Components/ContextControllerImpl",
         "//submodules/IosappUI/Components/SliderComponent",
+        "//submodules/IosappUI/Components/Chat/ChatInputDictation",
+        "//submodules/IosappUI/Components/Chat/ChatInputDictationEngine",
+        "//submodules/IosappUI/Components/MediaEditor/StoryCaptionsModel",
     ],
     visibility = [
         "//visibility:public",

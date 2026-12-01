@@ -4,6 +4,7 @@ import AsyncDisplayKit
 import ContextUI
 import IosappPresentationData
 import Display
+import PeerInfoData
 
 final class PeerInfoHeaderActionButtonNode: HighlightableButtonNode {
     let key: PeerInfoHeaderButtonKey

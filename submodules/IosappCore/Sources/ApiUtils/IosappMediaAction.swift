@@ -117,7 +117,8 @@ func ansibleMediaActionFromApiAction(_ action: Api.MessageAction) -> IosappMedia
             peerAddress: messageActionGramTransferData.peerAddress,
             transactionId: messageActionGramTransferData.transactionId,
             comment: messageActionGramTransferData.comment,
-            commentEncrypted: (messageActionGramTransferData.flags & (1 << 1)) != 0
+            commentEncrypted: (messageActionGramTransferData.flags & (1 << 1)) != 0,
+            onrampProviderName: messageActionGramTransferData.onrampProviderName
         ))
     case let .messageActionGroupCall(messageActionGroupCallData):
         let (call, duration) = (messageActionGroupCallData.call, messageActionGroupCallData.duration)
@@ -366,6 +367,21 @@ func ansibleMediaActionFromApiAction(_ action: Api.MessageAction) -> IosappMedia
             return nil
         }
         return IosappMediaAction(action: .diamondGiftPurchaseOffer(gift: gift, amount: CurrencyAmount(apiAmount: price), expireDate: expiresAt, isAccepted: (flags & (1 << 0)) != 0, isDeclined: (flags & (1 << 1)) != 0))
+    case let .messageActionStarGiftOnchainOffer(offer):
+        guard let gift = StarGift(apiDiamondGift: offer.gift) else {
+            return nil
+        }
+        return IosappMediaAction(action: .starGiftOnchainOffer(StarGiftOnchainOffer(
+            flags: starGiftOnchainOfferFlagsWithLocalOutcome(offerId: offer.offerId, serverFlags: StarGiftOnchainOffer.Flags(rawValue: offer.flags).subtracting(.accepting)),
+            offerId: offer.offerId,
+            gift: gift,
+            amount: offer.amount,
+            feeBps: offer.feeBps,
+            expiresAt: offer.expiresAt,
+            offerAddress: offer.offerAddress,
+            buyerRefund: offer.buyerRefund,
+            fine: offer.fine
+        )))
     case let .messageActionStarGiftPurchaseOfferDeclined(messageActionDiamondGiftPurchaseOfferDeclinedData):
         let (flags, apiGift, price) = (messageActionDiamondGiftPurchaseOfferDeclinedData.flags, messageActionDiamondGiftPurchaseOfferDeclinedData.gift, messageActionDiamondGiftPurchaseOfferDeclinedData.price)
         guard let gift = StarGift(apiDiamondGift: apiGift) else {
@@ -386,6 +402,9 @@ func ansibleMediaActionFromApiAction(_ action: Api.MessageAction) -> IosappMedia
         return IosappMediaAction(action: .copyProtectionToggle(previousValue: messageActionNoForwardsToggleData.prevValue == .boolTrue, newValue: messageActionNoForwardsToggleData.newValue == .boolTrue))
     case let .messageActionNoForwardsRequest(messageActionNoForwardsRequestData):
         return IosappMediaAction(action: .copyProtectionRequest(hasExpired: (messageActionNoForwardsRequestData.flags & (1 << 0)) != 0, previousValue: messageActionNoForwardsRequestData.prevValue == .boolTrue, newValue: messageActionNoForwardsRequestData.newValue == .boolTrue))
+    case let .messageActionBotInvite(data):
+        let inviterId = PeerId(namespace: Namespaces.Peer.CloudUser, id: ._internalFromInt64Value(data.inviterId))
+        return IosappMediaAction(action: .botInvite(inviterId: inviterId))
     case let .messageActionManagedBotCreated(messageActionManagedBotCreatedData):
         return IosappMediaAction(action: .managedBotCreated(botId: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(messageActionManagedBotCreatedData.botId))))
     case let .messageActionPollAppendAnswer(messageActionPollAppendAnswerData):

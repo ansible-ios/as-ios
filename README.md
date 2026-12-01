@@ -24,6 +24,8 @@ cd as-ios
 
 [Сайт Ansible](https://ansible.su) · [История изменений](CHANGELOG.md) · [Выпуски для iOS](https://github.com/ansible-ios/as-ios/releases)
 
+Диктовка использует две библиотеки из исходного клиента 13.5. TinyASR распознаёт речь на устройстве, а TinyLID определяет язык. [TinyASR](https://github.com/dkaraush/tinyasr) · [TinyLID](https://github.com/dkaraush/tinylid)
+
 ## Происхождение модулей организации
 | Модуль Ansible | Исходный проект |
 | --- | --- |

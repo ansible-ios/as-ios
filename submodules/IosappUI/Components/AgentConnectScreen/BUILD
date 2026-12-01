@@ -20,7 +20,7 @@ swift_library(
         "//submodules/Components/BundleIconComponent",
         "//submodules/Components/ActivityIndicatorComponent",
         "//submodules/ActivityIndicator",
-        "//submodules/Components/SheetComponent",
+        "//submodules/Components/ResizableSheetComponent",
         "//submodules/IosappPresentationData",
         "//submodules/AccountContext",
         "//submodules/ItemListUI",
@@ -34,6 +34,7 @@ swift_library(
         "//submodules/IosappUI/Components/ButtonComponent",
         "//submodules/IosappUI/Components/GlassBarButtonComponent",
         "//submodules/IosappUI/Components/EmojiStatusComponent",
+        "//submodules/AppBundle",
     ],
     visibility = [
         "//visibility:public",

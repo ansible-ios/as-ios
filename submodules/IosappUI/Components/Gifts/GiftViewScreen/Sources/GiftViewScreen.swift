@@ -871,8 +871,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     context: self.context,
                     params: ShareControllerParams(
                         subject: .text(text.string),
-                        externalShare: true,
-                        immediateExternalShare: false
+                        externalShare: true
                     )
                 )
                 controller.present(shareController, in: .window(.root))
@@ -1789,7 +1788,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 let tranfserGiftImpl = controller.transferGift
                 let profileGiftsContext = controller.profileGiftsContext
                 
-                let transferController = self.context.sharedContext.makePremiumGiftController(context: context, source: .diamondGiftTransfer(birthdays, reference, gift, transferStars, arguments.canExportDate, showSelf), completion: { peerIds in
+                let transferController = self.context.sharedContext.makePremiumGiftController(context: context, source: .diamondGiftTransfer(birthdays, reference, gift, transferStars, arguments.canExportDate, showSelf, savedToProfile: arguments.savedToProfile), completion: { peerIds in
                     guard let peerId = peerIds.first else {
                         return .complete()
                     }
@@ -6925,6 +6924,15 @@ public class GiftViewScreen: ViewControllerComponentContainer {
     fileprivate private(set) var upgradableGifts: [ProfileGiftsContext.State.StarGift]?
     fileprivate var upgradedGiftReferences = Set<DiamondGiftReference>()
     private var upgradableDisposable: Disposable?
+    
+    /// The pages the pager swipes between, when opened from a list.
+    private var pagerItems: [GiftPagerComponent.Item] = []
+    private let pagerItemsIndex: Int
+    /// The opening list's later pages: appended to `pagerItems` as the list loads them.
+    private var allSubjectsDisposable: Disposable?
+    private let loadMoreSubjects: (() -> Void)?
+    /// Set once the pager shows the gifts left to upgrade instead of the opening list.
+    private var isShowingUpgradableGifts = false
     fileprivate var nextUpgradableGift: ProfileGiftsContext.State.StarGift? {
         if let upgradableGifts = self.upgradableGifts {
             return upgradableGifts.first(where: { gift in
@@ -6958,18 +6966,25 @@ public class GiftViewScreen: ViewControllerComponentContainer {
     fileprivate let upgradeGift: ((Int64?, DiamondGiftReference, Bool) -> Signal<ProfileGiftsContext.State.StarGift, UpgradeDiamondGiftError>)?
     fileprivate let buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyDiamondGiftError>)?
     fileprivate let updateResellDiamonds: ((DiamondGiftReference, CurrencyAmount?) -> Signal<Never, UpdateDiamondGiftPriceError>)?
+    /// Shows an on-chain listing or cancellation on the screen that opened this one, before the server reports it.
+    fileprivate let updateGiftLocally: ((DiamondGiftReference, StarGift.UniqueGift) -> Void)?
     fileprivate let togglePinnedToTop: ((DiamondGiftReference, Bool) -> Bool)?
     fileprivate let shareStory: ((StarGift.UniqueGift) -> Void)?
     fileprivate let openChatTheme: (() -> Void)?
     fileprivate let customAction: CustomAction?
     
     public var disposed: () -> Void = {}
+    /// An on-chain lot was bought from this page (the wallet has sent the transaction): the screen that listed it
+    /// takes it off its list, as `buyGift` does for a resale purchase.
+    public var onchainPurchaseSent: ((StarGift.UniqueGift) -> Void)?
     
     public init(
         context: AccountContext,
         subject: GiftViewScreen.Subject,
         allSubjects: [GiftViewScreen.Subject]? = nil,
         index: Int? = nil,
+        allSubjectsUpdates: Signal<[GiftViewScreen.Subject], NoError>? = nil,
+        loadMoreSubjects: (() -> Void)? = nil,
         forceDark: Bool = false,
         profileGiftsContext: ProfileGiftsContext? = nil,
         updateSavedToProfile: ((DiamondGiftReference, Bool) -> Void)? = nil,
@@ -6980,6 +6995,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         upgradeGift: ((Int64?, DiamondGiftReference, Bool) -> Signal<ProfileGiftsContext.State.StarGift, UpgradeDiamondGiftError>)? = nil,
         buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyDiamondGiftError>)? = nil,
         updateResellDiamonds: ((DiamondGiftReference, CurrencyAmount?) -> Signal<Never, UpdateDiamondGiftPriceError>)? = nil,
+        updateGiftLocally: ((DiamondGiftReference, StarGift.UniqueGift) -> Void)? = nil,
         togglePinnedToTop: ((DiamondGiftReference, Bool) -> Bool)? = nil,
         shareStory: ((StarGift.UniqueGift) -> Void)? = nil,
         openChatTheme: (() -> Void)? = nil,
@@ -6997,6 +7013,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         self.upgradeGift = upgradeGift
         self.buyGift = buyGift
         self.updateResellDiamonds = updateResellDiamonds
+        self.updateGiftLocally = updateGiftLocally
         self.togglePinnedToTop = togglePinnedToTop
         self.shareStory = shareStory
         self.openChatTheme = openChatTheme
@@ -7010,18 +7027,14 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         
         var items: [GiftPagerComponent.Item] = [GiftPagerComponent.Item(id: 0, subject: subject)]
         if let allSubjects, !allSubjects.isEmpty {
-            items.removeAll()
-            for i in 0 ..< allSubjects.count {
-                var id: AnyHashable
-                if case let .profileGift(_, starGift) = allSubjects[i], let reference = starGift.reference {
-                    id = reference.stringValue
-                } else {
-                    id = i
-                }
-                items.append(GiftPagerComponent.Item(id: id, subject: allSubjects[i]))
-            }
+            items = GiftViewScreen.pagerItems(subjects: allSubjects)
         }
+        self.pagerItems = items
+        self.pagerItemsIndex = index ?? 0
+        self.loadMoreSubjects = allSubjectsUpdates != nil ? loadMoreSubjects : nil
+        
         var dismissTooltipsImpl: (() -> Void)?
+        var centeredIndexUpdatedImpl: ((Int) -> Void)?
         super.init(
             context: context,
             component: GiftPagerComponent(
@@ -7031,6 +7044,9 @@ public class GiftViewScreen: ViewControllerComponentContainer {
                 itemSpacing: 10.0,
                 updated: { _, _ in
                     dismissTooltipsImpl?()
+                },
+                centeredIndexUpdated: { index in
+                    centeredIndexUpdatedImpl?(index)
                 }
             ),
             navigationBarAppearance: .none,
@@ -7039,6 +7055,16 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         )
         dismissTooltipsImpl = { [weak self] in
             self?.dismissAllTooltips()
+        }
+        centeredIndexUpdatedImpl = { [weak self] index in
+            self?.pagerCenteredIndexUpdated(index)
+        }
+        
+        if let allSubjectsUpdates, allSubjects != nil {
+            self.allSubjectsDisposable = (allSubjectsUpdates
+            |> deliverOnMainQueue).start(next: { [weak self] subjects in
+                self?.appendPagerSubjects(subjects)
+            })
         }
         
         self.navigationPresentation = .flatModal
@@ -7064,6 +7090,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
     deinit {
         self.disposed()
         self.upgradableDisposable?.dispose()
+        self.allSubjectsDisposable?.dispose()
         self.performActionsAfterDismiss()
     }
     
@@ -7078,6 +7105,83 @@ public class GiftViewScreen: ViewControllerComponentContainer {
     override public func dismiss(completion: (() -> Void)? = nil) {
         super.dismiss(completion: completion)
         self.performActionsAfterDismiss()
+    }
+    
+    private static func pagerItemId(subject: GiftViewScreen.Subject, index: Int) -> AnyHashable {
+        switch subject {
+        case let .profileGift(_, starGift):
+            if let reference = starGift.reference {
+                return reference.stringValue
+            }
+        case let .uniqueGift(gift, _):
+            return gift.slug
+        default:
+            break
+        }
+        return index
+    }
+    
+    private static func pagerItems(subjects: [GiftViewScreen.Subject]) -> [GiftPagerComponent.Item] {
+        var items: [GiftPagerComponent.Item] = []
+        for i in 0 ..< subjects.count {
+            items.append(GiftPagerComponent.Item(id: GiftViewScreen.pagerItemId(subject: subjects[i], index: i), subject: subjects[i]))
+        }
+        return items
+    }
+    
+    private func makePagerComponent(items: [GiftPagerComponent.Item], index: Int) -> GiftPagerComponent {
+        return GiftPagerComponent(
+            context: self.context,
+            items: items,
+            index: index,
+            itemSpacing: 10.0,
+            updated: { [weak self] _, _ in
+                self?.dismissAllTooltips()
+            },
+            centeredIndexUpdated: { [weak self] index in
+                self?.pagerCenteredIndexUpdated(index)
+            }
+        )
+    }
+    
+    /// Pages left before the end of the loaded list at which the next one is requested.
+    private static let loadMoreThreshold = 5
+    
+    private func pagerCenteredIndexUpdated(_ index: Int) {
+        guard let loadMoreSubjects = self.loadMoreSubjects, !self.isShowingUpgradableGifts else {
+            return
+        }
+        if index >= self.pagerItems.count - GiftViewScreen.loadMoreThreshold {
+            // Out of the pager's layout pass: a context may publish its loading state synchronously.
+            DispatchQueue.main.async {
+                loadMoreSubjects()
+            }
+        }
+    }
+    
+    /// Takes the opening list's newly loaded gifts. Only gifts the pager does not have are appended, at the end: the
+    /// pages already there stay as they are (a gift bought, sold or removed on its page keeps that page).
+    private func appendPagerSubjects(_ subjects: [GiftViewScreen.Subject]) {
+        guard !self.isShowingUpgradableGifts else {
+            return
+        }
+        let existingIds = Set(self.pagerItems.map(\.id))
+        var appended: [GiftPagerComponent.Item] = []
+        for (i, subject) in subjects.enumerated() {
+            let id = GiftViewScreen.pagerItemId(subject: subject, index: i)
+            if case .some = id.base as? Int {
+                // No stable id: such a list cannot be merged.
+                return
+            }
+            if !existingIds.contains(id) {
+                appended.append(GiftPagerComponent.Item(id: id, subject: subject))
+            }
+        }
+        guard !appended.isEmpty else {
+            return
+        }
+        self.pagerItems.append(contentsOf: appended)
+        self.updateComponent(component: AnyComponent(self.makePagerComponent(items: self.pagerItems, index: self.pagerItemsIndex)), transition: .immediate)
     }
     
     fileprivate func switchToNextUpgradable() {
@@ -7115,16 +7219,9 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             items.append(GiftPagerComponent.Item(id: id, subject: .profileGift(peerId, gift)))
         }
         
+        self.isShowingUpgradableGifts = true
         self.updateComponent(
-            component: AnyComponent(GiftPagerComponent(
-                context: self.context,
-                items: items,
-                index: 0,
-                itemSpacing: 10.0,
-                updated: { [weak self] _, _ in
-                    self?.dismissAllTooltips()
-                }
-            )),
+            component: AnyComponent(self.makePagerComponent(items: items, index: 0)),
             transition: .spring(duration: 0.3)
         )
     }
@@ -7628,21 +7725,25 @@ private final class HeaderButtonComponent: Component {
 
 private struct GiftViewConfiguration {
     public static var defaultValue: GiftViewConfiguration {
-        return GiftViewConfiguration(explorerUrl: "https://tonviewer.com")
+        return GiftViewConfiguration(explorerUrl: "https://tonviewer.com", craftMintedFirstSource: false)
     }
     
     public let explorerUrl: String
+    public let craftMintedFirstSource: Bool
     
-    fileprivate init(explorerUrl: String) {
+    fileprivate init(explorerUrl: String, craftMintedFirstSource: Bool) {
         self.explorerUrl = explorerUrl
+        self.craftMintedFirstSource = craftMintedFirstSource
     }
     
     public static func with(appConfiguration: AppConfiguration) -> GiftViewConfiguration {
-        if let data = appConfiguration.data, let value = data["ton_blockchain_explorer_url"] as? String {
-            return GiftViewConfiguration(explorerUrl: value)
-        } else {
+        guard let data = appConfiguration.data else {
             return .defaultValue
         }
+        return GiftViewConfiguration(
+            explorerUrl: (data["ton_blockchain_explorer_url"] as? String) ?? GiftViewConfiguration.defaultValue.explorerUrl,
+            craftMintedFirstSource: (data["stargifts_craft_minted_first_source"] as? Bool) ?? false
+        )
     }
 }
 
@@ -7656,5 +7757,18 @@ private extension DiamondGiftReference {
         case let .slug(slug):
             return "s_\(slug)"
         }
+    }
+}
+
+/// The seller's name for "X is selling this gift": the owner's, when the owner is a known peer or the server gave a
+/// name; empty for a gift owned by an address, which has none.
+private func uniqueGiftSellerName(_ gift: StarGift.UniqueGift, peerMap: [EnginePeer.Id: EnginePeer]) -> String {
+    switch gift.owner {
+    case let .peerId(peerId):
+        return peerMap[peerId]?.compactDisplayTitle ?? ""
+    case let .name(name):
+        return name
+    default:
+        return ""
     }
 }

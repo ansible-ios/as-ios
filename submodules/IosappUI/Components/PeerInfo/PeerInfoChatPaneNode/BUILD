@@ -20,6 +20,7 @@ swift_library(
         "//submodules/AppBundle",
         "//submodules/IosappUI/Components/PeerInfo/PeerInfoPaneNode",
         "//submodules/ContextUI",
+        "//submodules/IosappUI/Components/CoreList:CoreList",
     ],
     visibility = [
         "//visibility:public",

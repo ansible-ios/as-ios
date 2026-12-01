@@ -25,7 +25,6 @@ swift_library(
         "//submodules/IosappStringFormatting:IosappStringFormatting",
         "//submodules/PhotoResources:PhotoResources",
         "//submodules/RadialStatusNode:RadialStatusNode",
-        "//submodules/ShareController:ShareController",
         "//submodules/IosappUI/Components/GlassControls",
         "//submodules/AppBundle:AppBundle",
         "//submodules/LegacyComponents:LegacyComponents",

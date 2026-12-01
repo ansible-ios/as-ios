@@ -13,9 +13,9 @@ private func le32(_ value: UInt32) -> [UInt8] {
 
 private func parseLogging(_ bytes: [UInt8]) -> (Any?, [String]) {
     var lines: [String] = []
-    setTelegramApiLogger { lines.append($0) }
+    setIosappApiLogger { lines.append($0) }
     let result = Api.parse(Buffer(data: Data(bytes)))
-    setTelegramApiLogger { _ in }
+    setIosappApiLogger { _ in }
     return (result, lines)
 }
 
@@ -77,7 +77,7 @@ final class ParseFailureTests: XCTestCase {
         }
         let cases: [(String, [UInt8], String)] = [
             ("invalid UTF-8", [0xff, 0xfe], ""),
-            ("leading BOM", [0xef, 0xbb, 0xbf, 0x41], "A"),                  // stripped
+            ("leading BOM", [0xef, 0xbb, 0xbf, 0x41], "\u{FEFF}A"),          // kept: entity offsets count it
             ("embedded NUL", [0x61, 0x00, 0x62], "a\u{0}b"),
             ("multi-byte", [0xc3, 0xbc, 0xf0, 0x9f, 0x99, 0x82], "ü🙂"),
         ]

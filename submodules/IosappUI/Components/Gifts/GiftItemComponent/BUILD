@@ -10,6 +10,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        "//submodules/IosappUI/Components/GlassBackgroundComponent",
         "//submodules/AsyncDisplayKit",
         "//submodules/Display",
         "//submodules/IosappCore",
@@ -32,7 +33,9 @@ swift_library(
         "//submodules/IosappUI/Components/Diamonds/ItemShimmeringLoadingComponent",
         "//submodules/IosappUI/Components/PeerInfo/PeerInfoCoverComponent",
         "//submodules/Components/BundleIconComponent",
-        "//submodules/IosappUI/Components/AnimatedTextComponent"
+        "//submodules/IosappUI/Components/AnimatedTextComponent",
+        "//submodules/LottieBinding",
+        "//submodules/GZip",
     ],
     visibility = [
         "//visibility:public",

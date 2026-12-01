@@ -47,6 +47,8 @@ swift_library(
         "//submodules/IosappUI/Components/ContextMenuScreen",
         "//submodules/IosappUI/Components/ContextControllerImpl",
         "//submodules/IosappUI/Components/NavigationBarNode",
+        "//submodules/IosappUI/Components/AlertComponent",
+        "//submodules/ComponentFlow",
     ],
     visibility = [
         "//visibility:public",

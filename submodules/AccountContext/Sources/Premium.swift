@@ -56,7 +56,7 @@ public enum PremiumGiftSource: Equatable {
     case settings([EnginePeer.Id: IosappBirthday]?)
     case chatList([EnginePeer.Id: IosappBirthday]?)
     case stars([EnginePeer.Id: IosappBirthday]?)
-    case diamondGiftTransfer([EnginePeer.Id: IosappBirthday]?, DiamondGiftReference, StarGift.UniqueGift, Int64, Int32?, Bool)
+    case diamondGiftTransfer([EnginePeer.Id: IosappBirthday]?, DiamondGiftReference, StarGift.UniqueGift, Int64, Int32?, Bool, savedToProfile: Bool)
     case starGiftDeposit([EnginePeer.Id: IosappBirthday]?, StarGift.UniqueGift)
     case channelBoost
     case deeplink(String?)

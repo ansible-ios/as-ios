@@ -9,6 +9,7 @@ import IosappCore
 import PeerInfoAvatarListNode
 import AvatarNode
 import SwiftSignalKit
+import PeerInfoData
 
 final class PeerInfoEditingAvatarOverlayNode: ASDisplayNode {
     private let context: AccountContext

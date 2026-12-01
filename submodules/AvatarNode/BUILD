@@ -24,6 +24,7 @@ swift_library(
         "//submodules/ComponentFlow",
         "//submodules/IosappUI/Components/Stories/AvatarStoryIndicatorComponent",
         "//submodules/DirectMediaImageCache",
+        "//submodules/AvatarPlaceholderColors",
     ],
     visibility = [
         "//visibility:public",

@@ -127,6 +127,8 @@ swift_library(
         "//submodules/IosappUI/Components/Gifts/TableComponent",
         "//submodules/IosappUI/Components/Gifts/PeerTableCellComponent",
         "//submodules/IosappUI/Components/AlertComponent",
+        "//submodules/IosappUI/Components/AlertComponent/AlertTransferHeaderComponent",
+        "//submodules/IosappUI/Components/AvatarComponent",
     ],
     visibility = [
         "//visibility:public",

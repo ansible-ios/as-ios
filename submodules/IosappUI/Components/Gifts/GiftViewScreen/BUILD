@@ -5,6 +5,11 @@ swift_library(
     module_name = "GiftViewScreen",
     srcs = glob([
         "Sources/**/*.swift",
+    ], exclude = [
+        # These upstream payment flows require the built-in TON wallet.
+        "Sources/GiftViewOnchainOffer.swift",
+        "Sources/GiftViewOnchainSale.swift",
+        "Sources/GiftViewStarsResaleTonPayment.swift",
     ]),
     copts = [
         "-warnings-as-errors",

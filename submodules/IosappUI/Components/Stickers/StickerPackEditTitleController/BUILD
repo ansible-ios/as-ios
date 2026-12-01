@@ -17,6 +17,9 @@ swift_library(
         "//submodules/AccountContext",
         "//submodules/UrlEscaping",
         "//submodules/ActivityIndicator",
+        "//submodules/ComponentFlow",
+        "//submodules/IosappUI/Components/AlertComponent",
+        "//submodules/IosappUI/Components/AlertComponent/AlertInputFieldComponent",
     ],
     visibility = [
         "//visibility:public",

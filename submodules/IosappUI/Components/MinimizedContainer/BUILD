@@ -20,6 +20,7 @@ swift_library(
         "//submodules/Components/MultilineTextComponent",
         "//submodules/Components/BundleIconComponent",
         "//submodules/IosappUI/Components/PlainButtonComponent",
+        "//submodules/IosappUI/Components/AlertComponent",
     ],
     visibility = [
         "//visibility:public",

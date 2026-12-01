@@ -6,7 +6,6 @@ import IosappCore
 import SSignalKit
 import SwiftSignalKit
 import AccountContext
-import ShareController
 import LegacyUI
 import LegacyMediaPickerUI
 

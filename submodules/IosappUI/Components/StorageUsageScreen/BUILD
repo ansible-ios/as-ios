@@ -34,6 +34,7 @@ swift_library(
         "//submodules/CheckNode",
         "//submodules/Markdown",
         "//submodules/ContextUI",
+        "//submodules/IosappUI/Components/AlertComponent",
         "//submodules/AnimatedAvatarSetNode",
         "//submodules/AvatarNode",
         "//submodules/PhotoResources",
@@ -50,6 +51,7 @@ swift_library(
         "//submodules/IosappUI/Components/HorizontalTabsComponent",
         "//submodules/IosappUI/Components/LiquidLens",
         "//submodules/IosappUI/Components/EdgeEffect",
+        "//submodules/IosappUI/Components/ChatMediaSend",
     ],
     visibility = [
         "//visibility:public",

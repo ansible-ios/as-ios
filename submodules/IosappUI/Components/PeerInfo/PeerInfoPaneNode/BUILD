@@ -12,6 +12,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        "//submodules/IosappUI/Components/CoreList",
         "//submodules/SSignalKit/SwiftSignalKit",
         "//submodules/IosappCore",
         "//submodules/AsyncDisplayKit",

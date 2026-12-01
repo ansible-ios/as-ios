@@ -56,6 +56,7 @@ swift_library(
         "//submodules/IosappUI/Components/GlassBackgroundComponent",
         "//submodules/IosappUI/Components/AdminUserActionsSheet",
         "//submodules/BrowserUI",
+        "//submodules/IosappUI/Components/AlertComponent",
     ],
     visibility = [
         "//visibility:public",

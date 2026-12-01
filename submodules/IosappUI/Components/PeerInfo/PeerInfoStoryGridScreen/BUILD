@@ -27,7 +27,6 @@ swift_library(
         "//submodules/IosappUI/Components/MoreHeaderButton",
         "//submodules/IosappUI/Components/MediaEditorScreen",
         "//submodules/SaveToCameraRoll",
-        "//submodules/ShareController",
         "//submodules/OpenInExternalAppUI",
         "//submodules/IosappUI/Components/SaveProgressScreen",
     ],

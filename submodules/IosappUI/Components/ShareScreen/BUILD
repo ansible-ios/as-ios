@@ -38,8 +38,10 @@ swift_library(
         "//submodules/IosappUI/Components/EmojiStatusComponent",
         "//submodules/ChatPresentationInterfaceState",
         "//submodules/IosappUI/Components/ChatEntityKeyboardInputNode",
+        "//submodules/IosappUI/Components/EntityKeyboard",
         "//submodules/IosappUI/Components/Stories/PeerListItemComponent",
         "//submodules/IosappUI/Components/Chat/ChatMessagePaymentAlertController",
+        "//submodules/IosappUI/Components/AlertComponent",
         "//submodules/Components/SheetComponent",
         "//submodules/UndoUI",
         "//submodules/TextFormat",
@@ -72,7 +74,13 @@ swift_library(
     srcs = glob(["Tests/*.swift"]),
     deps = [
         ":ShareScreen",
+        "//submodules/AccountContext",
         "//submodules/IosappCore",
+        "//submodules/SSignalKit/SwiftSignalKit",
+        "//submodules/Display",
+        "//submodules/ComponentFlow",
+        "//submodules/IosappPresentationData",
+        "//submodules/Components/ResizableSheetComponent",
     ],
 )
 

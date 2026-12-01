@@ -15,7 +15,7 @@ extension IosappMediaWidget {
             updatedPublicData = value
             updatedPublicDataHash = publicDataHash
         }
-        return IosappMediaWidget(width: self.width, height: self.height, payload: self.payload, isCopy: self.isCopy, canQuery: self.canQuery, backgroundQuery: self.backgroundQuery, chatData: updatedChatData, publicData: updatedPublicData, publicDataHash: updatedPublicDataHash, widgetId: self.widgetId)
+        return IosappMediaWidget(width: self.width, height: self.height, payload: self.payload, isCopy: self.isCopy, canQuery: self.canQuery, backgroundQuery: self.backgroundQuery, chatData: updatedChatData, publicData: updatedPublicData, publicDataHash: updatedPublicDataHash, widgetId: self.widgetId, invertMedia: self.invertMedia)
     }
 }
 

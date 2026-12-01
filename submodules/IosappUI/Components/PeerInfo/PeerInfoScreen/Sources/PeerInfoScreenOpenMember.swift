@@ -8,6 +8,8 @@ import AsyncDisplayKit
 import IosappStringFormatting
 import UndoUI
 import ContextUI
+import PeerInfoData
+import PeerInfoPanes
 
 extension PeerInfoScreenNode {
     func openMemberContextMenu(member: PeerInfoMember, node: ASDisplayNode, gesture: ContextGesture?) {

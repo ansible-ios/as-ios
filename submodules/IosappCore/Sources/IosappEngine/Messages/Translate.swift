@@ -161,7 +161,7 @@ public var engineExperimentalInternalTranslationService: ExperimentalInternalTra
 /// Translates rich messages (those carrying a `RichTextMessageAttribute`) by id via
 /// `messages.translateRichMessage`, stores each result as a `TranslationMessageAttribute` with the
 /// translated `InstantPage`, and returns the pages keyed by message id.
-func _internal_translateRichMessages(account: Account, inputPeer: Api.InputPeer, messageIds: [EngineMessage.Id], toLang: String, tone: TranslationTone = .neutral) -> Signal<[EngineMessage.Id: InstantPage], TranslationError> {
+func _internal_translateRichMessages(account: Account, inputPeer: Api.InputPeer, messageIds: [EngineMessage.Id], toLang: String, tone: TranslationTone = .neutral, storeTranslation: Bool = true) -> Signal<[EngineMessage.Id: InstantPage], TranslationError> {
     var flags: Int32 = 0
     flags |= (1 << 0)
     return account.network.request(Api.functions.messages.translateRichMessage(flags: flags, peer: inputPeer, id: messageIds.map { $0.id }, text: nil, toLang: toLang, tone: nil))
@@ -187,6 +187,9 @@ func _internal_translateRichMessages(account: Account, inputPeer: Api.InputPeer,
             for (i, richMessage) in data.result.enumerated() where i < messageIds.count {
                 pages[messageIds[i]] = RichTextMessageAttribute(apiRichMessage: richMessage).instantPage
             }
+        }
+        if !storeTranslation {
+            return .single(pages)
         }
         return account.postbox.transaction { transaction -> [EngineMessage.Id: InstantPage] in
             for (messageId, page) in pages {
@@ -458,11 +461,13 @@ public enum IosappComposeAIMessageMode {
         public enum Id: Hashable {
             case standard(String)
             case custom(Int64)
+            case slug(String)
         }
         
         public enum Reference: Hashable {
             case standard(String)
             case custom(id: Int64, accessHash: Int64)
+            case slug(String)
             
             public var id: Id {
                 switch self {
@@ -470,6 +475,8 @@ public enum IosappComposeAIMessageMode {
                     return .standard(type)
                 case let .custom(id, _):
                     return .custom(id)
+                case let .slug(slug):
+                    return .slug(slug)
                 }
             }
         }
@@ -764,6 +771,8 @@ extension IosappComposeAIMessageMode.CloudStyle.Reference {
             return .inputAiComposeToneDefault(Api.InputAiComposeTone.Cons_inputAiComposeToneDefault(tone: type))
         case let .custom(id, accessHash):
             return .inputAiComposeToneID(Api.InputAiComposeTone.Cons_inputAiComposeToneID(id: id, accessHash: accessHash))
+        case let .slug(slug):
+            return .inputAiComposeToneSlug(.init(slug: slug))
         }
     }
 }

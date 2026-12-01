@@ -41,6 +41,8 @@ swift_library(
         "//submodules/IosappCore/FlatSerialization",
         # Needed by SpoilerStrikethroughLayoutTests: TextNode's layout.
         "//submodules/Display:Display",
+        # Needed by MidSurrogateEntityRangeTests: the highlighter's own guard.
+        "//third-party/libprisma",
     ],
 )
 

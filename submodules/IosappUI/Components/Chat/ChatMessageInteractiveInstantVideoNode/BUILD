@@ -40,6 +40,7 @@ swift_library(
         "//submodules/IosappUI/Components/Chat/InstantVideoRadialStatusNode",
         "//submodules/IosappUI/Components/Chat/ChatInstantVideoMessageDurationNode",
         "//submodules/IosappUI/Components/ChatControllerInteraction",
+        "//submodules/IosappUI/Components/Chat/ChatMessageLocalTranscription",
     ],
     visibility = [
         "//visibility:public",

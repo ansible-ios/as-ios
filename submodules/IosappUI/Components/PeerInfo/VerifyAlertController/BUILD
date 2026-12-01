@@ -24,6 +24,8 @@ swift_library(
         "//submodules/IosappUI/Components/TextFieldComponent",
         "//submodules/TextFormat",
         "//submodules/IosappUI/Components/PremiumPeerShortcutComponent",
+        "//submodules/IosappUI/Components/AlertComponent",
+        "//submodules/IosappUI/Components/AlertComponent/AlertMultilineInputFieldComponent",
     ],
     visibility = [
         "//visibility:public",

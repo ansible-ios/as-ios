@@ -10,6 +10,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        "//submodules/IosappUI/Components/AlertComponent",
         "//submodules/IosappUI/Components/SideColumnLayout",
         "//submodules/AsyncDisplayKit",
         "//submodules/Display",
@@ -51,7 +52,6 @@ swift_library(
         "//submodules/TextFormat",
         "//submodules/IosappUI/Components/TextNodeWithEntities",
         "//submodules/UndoUI",
-        "//submodules/ShareController",
         "//submodules/ContextUI",
         "//submodules/IosappUI/Components/GlassBarButtonComponent",
     ],

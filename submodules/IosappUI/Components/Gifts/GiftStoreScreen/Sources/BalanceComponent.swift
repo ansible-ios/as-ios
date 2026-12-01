@@ -11,6 +11,7 @@ import MultilineTextWithEntitiesComponent
 import TextFormat
 import IosappStringFormatting
 import Markdown
+import GiftViewScreen
 
 final class BalanceComponent: Component {
     private let context: AccountContext
@@ -41,7 +42,6 @@ final class BalanceComponent: Component {
         private var componentState: EmptyComponentState?
         
         private var diamondsBalance: Int64 = 0
-        private var tonBalance: Int64 = 0
         private var balanceDisposable: Disposable?
                         
         override public init(frame: CGRect) {
@@ -75,16 +75,13 @@ final class BalanceComponent: Component {
             self.componentState = state
             
             if self.balanceDisposable == nil {
-                if let diamondsContext = component.context.diamondsContext, let tonContext = component.context.tonContext {
-                    self.balanceDisposable = combineLatest(queue: Queue.mainQueue(),
-                        diamondsContext.state,
-                        tonContext.state
-                    ).start(next: { [weak self] diamondsState, tonState in
+                if let diamondsContext = component.context.diamondsContext {
+                    self.balanceDisposable = (diamondsContext.state
+                    |> deliverOnMainQueue).start(next: { [weak self] diamondsState in
                         guard let self else {
                             return
                         }
                         self.diamondsBalance = diamondsState?.balance.value ?? 0
-                        self.tonBalance = tonState?.balance.value ?? 0
                         if !self.isUpdating {
                             self.componentState?.updated()
                         }

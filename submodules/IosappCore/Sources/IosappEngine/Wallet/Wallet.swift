@@ -322,7 +322,7 @@ private extension WalletTransactionPeer {
             self = .address(peer.address, domain: peer.domain)
         case let .walletTransactionPeerOnramp(peer):
             self = .onramp(address: peer.address, domain: peer.domain, providerName: peer.providerName)
-        case .walletTransactionPeerUnsupported, .walletTransactionPeerChannel, .walletTransactionPeerTelegramGift:
+        case .walletTransactionPeerUnsupported, .walletTransactionPeerChannel, .walletTransactionPeerTelegramGift, .walletTransactionPeerOnchainGift, .walletTransactionPeerStaking:
             self = .unsupported
         case let .walletTransactionPeerUser(apiPeer):
             let peerId = EnginePeer.Id(
@@ -361,7 +361,7 @@ extension WalletTransaction {
     }
 }
 
-private func tonApiRequestError(_ error: MTRpcError) -> TonApiRequestError {
+func tonApiRequestError(_ error: MTRpcError) -> TonApiRequestError {
     return TonApiRequestError(code: error.errorCode, description: error.errorDescription)
 }
 

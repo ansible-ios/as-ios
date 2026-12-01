@@ -502,7 +502,7 @@ public final class GiftStoreContentComponent: Component {
                 return
             }
             self.showLoading = true
-            component.resaleGiftsContext.updateDiamondsOnly(starsOnly)
+            component.resaleGiftsContext.updateCurrencyFilter(starsOnly ? .stars : [])
             component.scrollToTop()
         }
         

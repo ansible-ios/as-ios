@@ -39,6 +39,7 @@ swift_library(
         "//submodules/Components/ComponentDisplayAdapters",
         "//submodules/IosappUI/Components/GlassBackgroundComponent",
         "//submodules/IosappUI/Components/SideColumnLayout",
+        "//submodules/IosappUI/Components/AlertComponent",
     ],
     visibility = [
         "//visibility:public",

@@ -25,6 +25,7 @@ swift_library(
         "//submodules/IosappUI/Components/Chat/ChatMessageItem",
         "//submodules/IosappUI/Components/Chat/ChatMessageTransitionNode",
         "//submodules/IosappAnimatedStickerNode",
+        "//submodules/UrlEscaping",
     ],
     visibility = [
         "//visibility:public",

@@ -57,6 +57,7 @@ swift_library(
     deps = [
         ":TranslateUI",
         "//submodules/IosappCore:IosappCore",
+        "//submodules/IosappUIPreferences:IosappUIPreferences",
     ],
 )
 

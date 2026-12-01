@@ -5,7 +5,7 @@ swift_library(
     module_name = "StatisticsUI",
     srcs = glob([
 		"Sources/**/*.swift",
-    ]),
+    ], exclude = ["Sources/TonRevenueWalletWithdrawalController.swift"]),
     copts = [
         "-warnings-as-errors",
     ],
@@ -35,7 +35,6 @@ swift_library(
         "//submodules/ContextUI",
         "//submodules/PremiumUI",
         "//submodules/InviteLinksUI",
-        "//submodules/ShareController",
         "//submodules/TextFormat",
         "//submodules/IosappUI/Components/Stories/AvatarStoryIndicatorComponent",
         "//submodules/IosappUI/Components/Stories/StoryContainerScreen",

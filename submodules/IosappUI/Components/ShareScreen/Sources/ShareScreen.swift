@@ -282,6 +282,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
     public var enqueued: (([EnginePeer.Id], [Int64]) -> Void)? {
         didSet { self.sender.enqueued = self.enqueued }
     }
+    public var externalShareStarted: (() -> Void)?
     public var actionCompleted: (() -> Void)?
     public var linkCopied: ((Int32?) -> Void)?
     public var dismissed: (() -> Void)?
@@ -299,6 +300,12 @@ public final class ShareScreen: ViewControllerComponentContainer {
     fileprivate private(set) var startAtTimestampEnabled = false
     private let peerDisposable = MetaDisposable()
     private let showSenderNames = ValuePromise<Bool>(true)
+    private var showsSenderNames = true {
+        didSet { self.showSenderNames.set(self.showsSenderNames) }
+    }
+    private var hidesSenderNames: Bool {
+        return self.externalConfiguration == nil && self.sender.sendsForwards && !self.showsSenderNames
+    }
     fileprivate let contentReady: Promise<Bool>
     public var shareStory: (() -> Void)? {
         didSet { self.refreshComponent() }
@@ -546,15 +553,14 @@ public final class ShareScreen: ViewControllerComponentContainer {
                 }, action: { _, dismiss in
                     dismiss(.default)
                     guard let self else { return }
-                    self.sender.hidesSenderNames = showsSenderNameOptions && !showNamesValue
-                    self.sender.send(peers: self.model.selection.peers, topics: self.model.selection.topics, caption: self.captureCaption?() ?? self.caption, silently: silently)
+                    self.sender.send(peers: self.model.selection.peers, topics: self.model.selection.topics, caption: self.captureCaption?() ?? self.caption, silently: silently, hidesSenderNames: self.hidesSenderNames)
                 }))
             }
             func checkItem(_ title: String, isChecked: Bool, value: Bool) -> ContextMenuItem {
                 return .action(ContextMenuActionItem(text: title, icon: { theme in
                     isChecked ? generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor) : UIImage()
                 }, action: { _, _ in
-                    showNames.set(value)
+                    self?.showsSenderNames = value
                 }))
             }
             var items: [ContextMenuItem] = []
@@ -693,7 +699,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
             if self.copyIsLink, let linkCopied = self.linkCopied { linkCopied(self.effectiveStartTimestamp) } else { self.actionCompleted?() }
             self.close()
         } else {
-            self.sender.send(peers: self.model.selection.peers, topics: self.model.selection.topics, caption: caption)
+            self.sender.send(peers: self.model.selection.peers, topics: self.model.selection.topics, caption: caption, hidesSenderNames: self.hidesSenderNames)
         }
     }
 
@@ -726,13 +732,23 @@ public final class ShareScreen: ViewControllerComponentContainer {
         }, completed: { [weak self] in self?.isSaving = false }))
     }
 
+    static func closesAfterExternalShare(activityType: UIActivity.ActivityType?, completed: Bool) -> Bool {
+        return completed && activityType != nil
+    }
+
     fileprivate func externalShare() {
         guard !self.sender.isSending else { return }
+        if self.externalShareSubject != nil || self.effectiveCopyText != nil {
+            self.externalShareStarted?()
+        }
+        let completion: (UIActivity.ActivityType?, Bool) -> Void = { [weak self] activityType, completed in
+            guard let self, ShareScreen.closesAfterExternalShare(activityType: activityType, completed: completed) else { return }
+            self.close()
+        }
         if let subject = self.externalShareSubject {
-            let controller = self.context.sharedContext.makeShareController(context: self.context, params: ShareControllerParams(subject: subject, externalShare: true, immediateExternalShare: true, shareAsLink: self.shareAsLink))
-            self.present(controller, in: .window(.root))
+            presentExternalShare(context: self.context, subject: subject, shareAsLink: self.shareAsLink, completion: completion)
         } else if let text = self.effectiveCopyText {
-            presentExternalShare(context: self.context, text: text, parentController: self)
+            presentExternalShare(context: self.context, text: text, parentController: self, completion: completion)
         }
     }
 

@@ -17,7 +17,6 @@ swift_library(
         "//submodules/IosappPresentationData:IosappPresentationData",
         "//submodules/LegacyComponents:LegacyComponents",
         "//submodules/ContextUI:ContextUI",
-        "//submodules/ShareController:ShareController",
         "//submodules/AccountContext:AccountContext",
         "//submodules/OpenInExternalAppUI:OpenInExternalAppUI",
         "//submodules/ItemListUI:ItemListUI",

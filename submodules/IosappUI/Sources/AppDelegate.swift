@@ -1,3 +1,5 @@
+import ChatControllerInteraction
+import ChatInputDictation
 import UIKit
 import SwiftSignalKit
 import Display
@@ -264,6 +266,8 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
     private let logoutDisposable = MetaDisposable()
     
     private let openNotificationSettingsWhenReadyDisposable = MetaDisposable()
+    private let chatReadHold = ApplicationChatReadHold()
+    private var openChatWhenReadyChatReadHold: NotificationOpenChatReadHold?
     private let openChatWhenReadyDisposable = MetaDisposable()
     private let openUrlWhenReadyDisposable = MetaDisposable()
     
@@ -343,6 +347,7 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
         precondition(!testIsLaunched)
         testIsLaunched = true
         CrashReportCollector.shared.start()
+        ChatInputDictationModels.registerClient()
         
         let _ = voipTokenPromise.get().start(next: { token in
             self.voipDeviceToken.set(.single(token))
@@ -1044,7 +1049,7 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
                 UIDevice.current.setValue(value, forKey: "orientation")
                 UINavigationController.attemptRotationToDeviceOrientation()
             }
-        })
+        }, chatReadsHeld: self.chatReadHold.isHeld)
         
         let accountManager: AccountManager<IosappAccountManagerTypes> = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: false, isReadOnly: false, useCaches: true, removeDatabaseOnError: true, resetLocalSecrets: {
         })
@@ -1253,6 +1258,10 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
                 return sharedContext.currentPresentationData.with({ $0 })
             })
             let sharedApplicationContext = SharedApplicationContext(sharedContext: sharedContext, notificationManager: notificationManager, wakeupManager: wakeupManager)
+            ChatInputDictationModels.bind(sharedContext: sharedContext)
+            #if DEBUG
+            ChatInputDictationModels.runBenchmarkIfAsked()
+            #endif
             sharedApplicationContext.sharedContext.mediaManager.overlayMediaManager.attachOverlayMediaController(sharedApplicationContext.overlayMediaController)
             
             return accountManager.transaction { transaction -> (SharedApplicationContext, LoggingSettings) in
@@ -2050,6 +2059,7 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
     }
 
     func handleDidEnterBackground() {
+        self.chatReadHold.didEnterBackground()
         let _ = (self.sharedContextPromise.get()
         |> take(1)
         |> deliverOnMainQueue).start(next: { sharedApplicationContext in
@@ -2097,6 +2107,7 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
     }
 
     func handleWillEnterForeground() {
+        self.chatReadHold.willEnterForeground()
         if self.isActiveValue {
             self.isInForegroundValue = true
             self.isInForegroundPromise.set(true)
@@ -2129,6 +2140,7 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
     }
 
     func handleDidBecomeActive() {
+        self.chatReadHold.didBecomeActive()
         self.isInForegroundValue = true
         self.isInForegroundPromise.set(true)
         self.isActiveValue = true
@@ -2933,14 +2945,15 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
                 |> take(1)
             }
         }
+        self.openChatWhenReadyChatReadHold?.dispose()
+        self.openChatWhenReadyChatReadHold = nil
         self.openChatWhenReadyDisposable.set((signal
         |> deliverOnMainQueue).start(next: { context in
             context.startCall(peerId: peerId, isVideo: isVideo)
         }))
     }
     
-    private func openChatWhenReady(accountId: AccountRecordId?, peerId: PeerId, threadId: Int64?, messageId: MessageId? = nil, activateInput: Bool = false, storyId: StoryId?, openAppIfAny: Bool = false, alwaysKeepMessageId: Bool = false) {
-
+    private func openChatWhenReady(accountId: AccountRecordId?, peerId: PeerId, threadId: Int64?, messageId: MessageId? = nil, activateInput: Bool = false, storyId: StoryId?, openAppIfAny: Bool = false, alwaysKeepMessageId: Bool = false, chatReadHold: NotificationOpenChatReadHold? = nil) {
         let signal = self.sharedContextPromise.get()
         |> take(1)
         |> deliverOnMainQueue
@@ -2957,12 +2970,24 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
                 |> take(1)
             }
         }
+        // A superseded open never completes: its hold goes with it rather than waiting for its timeout.
+        self.openChatWhenReadyChatReadHold?.dispose()
+        self.openChatWhenReadyChatReadHold = chatReadHold
         self.openChatWhenReadyDisposable.set((signal
         |> deliverOnMainQueue).start(next: { context in
-            context.openChatWithPeerId(peerId: peerId, threadId: threadId, messageId: messageId, activateInput: activateInput, storyId: storyId, openAppIfAny: openAppIfAny, alwaysKeepMessageId: alwaysKeepMessageId)
+            context.openChatWithPeerId(peerId: peerId, threadId: threadId, messageId: messageId, activateInput: activateInput, storyId: storyId, openAppIfAny: openAppIfAny, alwaysKeepMessageId: alwaysKeepMessageId, completion: { landedController in
+                // An in-place topic switch reports before swapping the notification's topic in, or without switching:
+                // the topic on screen is still the one left open, so the hold waits for the chat to leave.
+                if let chat = landedController as? ChatControllerImpl, !chat.isShowingHistory(peerId: peerId, threadId: threadId) {
+                    return
+                }
+                chatReadHold?.landed(on: landedController)
+            })
         }))
     }
     
+    private var walletTonConnectNotifications = WalletTonConnectNotificationQueue<AccountRecordId, MessageId>()
+    private let walletTonConnectNotificationDisposable = MetaDisposable()
 
     private var openUrlInProgress: URL?
     private func openUrlWhenReady(accountId: AccountRecordId? = nil, url: URL, external: Bool = false) {
@@ -2994,6 +3019,17 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
         }))
     }
     
+    private func chatsOnScreen() -> [ChatControllerImpl] {
+        var result: [ChatControllerImpl] = []
+        self.mainWindow?.forEachViewController({ controller in
+            if let controller = controller as? ChatControllerImpl, controller.isOnScreen {
+                result.append(controller)
+            }
+            return true
+        })
+        return result
+    }
+    
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         if response.notification.request.content.userInfo[CallUnlockVideoNotificationState.userInfoKey] != nil {
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
@@ -3007,6 +3043,16 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
             return
         }
         
+        // Taken before anything asynchronous (UIKit calls this on the main thread): the chats left open must not read until
+        // the notification's chat has replaced them.
+        var chatReadHold: NotificationOpenChatReadHold?
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier, response.notification.request.content.userInfo["url"] == nil, peerIdFromNotification(response.notification) != nil {
+            let chats = self.chatsOnScreen()
+            if !chats.isEmpty {
+                chatReadHold = NotificationOpenChatReadHold(hold: self.chatReadHold, chats: chats)
+            }
+            Logger.shared.log("App \(self.episodeId)", "notification open: holding reads of \(chats.count) chat(s) on screen (active: \(self.isActiveValue))")
+        }
         let _ = (accountIdFromNotification(response.notification, sharedContext: self.sharedContextPromise.get())
         |> deliverOnMainQueue).start(next: { accountId in
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
@@ -3021,7 +3067,7 @@ private func extractAccountManagerState(records: AccountRecordsView<IosappAccoun
                             messageId = messageIdFromNotification(peerId: peerId, notification: response.notification)
                         }
                         let storyId = storyIdFromNotification(peerId: peerId, notification: response.notification)
-                        self.openChatWhenReady(accountId: accountId, peerId: peerId, threadId: threadId, messageId: messageId, storyId: storyId)
+                        self.openChatWhenReady(accountId: accountId, peerId: peerId, threadId: threadId, messageId: messageId, storyId: storyId, chatReadHold: chatReadHold)
                     }
                 }
                 completionHandler()

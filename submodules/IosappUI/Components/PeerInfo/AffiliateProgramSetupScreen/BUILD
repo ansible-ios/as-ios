@@ -39,6 +39,8 @@ swift_library(
         "//submodules/IosappUI/Components/ToastComponent",
         "//submodules/AvatarNode",
         "//submodules/IosappUI/Components/Premium/PremiumCoinComponent",
+        "//submodules/Components/ResizableSheetComponent",
+        "//submodules/IosappUI/Components/GlassBarButtonComponent",
     ],
     visibility = [
         "//visibility:public",

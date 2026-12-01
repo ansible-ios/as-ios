@@ -51,6 +51,12 @@ swift_library(
     copts = [
         "-warnings-as-errors",
     ],
+    # ScreenCaptureKit (in-app screen sharing, iOS 27) is in the device SDK only: weak, so iOS 15-26
+    # launch, and not on the simulator, whose SDK has no such framework to link against.
+    linkopts = select({
+        "@build_bazel_apple_support//constraints:simulator": [],
+        "//conditions:default": ["-Wl,-weak_framework,ScreenCaptureKit"],
+    }),
     data = [
         ":IosappCallsUIBundle",
     ],
@@ -67,6 +73,7 @@ swift_library(
         "//submodules/DeviceAccess:DeviceAccess",
         "//submodules/IosappAudio:IosappAudio",
         "//submodules/IosappVoip:IosappVoip",
+        "//submodules/BroadcastPlayback:BroadcastPlayback",
         "//submodules/ItemListUI:ItemListUI",
         "//submodules/OverlayStatusController:OverlayStatusController",
         "//submodules/AppBundle:AppBundle",
@@ -135,6 +142,8 @@ swift_library(
         "//submodules/IosappUI/Components/Calls/VideoChatMicButtonComponent",
         "//submodules/IosappUI/Components/AlertComponent",
         "//submodules/IosappUI/Components/AlertComponent/AlertInputFieldComponent",
+        "//submodules/IosappUI/Components/AlertComponent/AlertHeaderComponent",
+        "//submodules/IosappUI/Components/AvatarComponent",
         "//submodules/IosappUI/Components/GlassControls",
     ],
     visibility = [
@@ -159,6 +168,8 @@ swift_library(
         "//submodules/IosappUI/Components/Calls/CallScreen",
         "//submodules/IosappCore:IosappCore",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
+        "//submodules/MediaPlayer:UniversalMediaPlayer",
+        "//submodules/IosappVoip:IosappVoip",
     ],
 )
 
@@ -172,6 +183,9 @@ ios_unit_test(
     name = "IosappCallsUITests",
     minimum_os_version = "15.0",
     runner = ":IosappCallsUITestRunner",
+    resources = [
+        "//submodules/MediaPlayer:Tests/Fixtures/fragment.mp4",
+    ],
     deps = [
         ":IosappCallsUITestsLib",
     ],

@@ -17,7 +17,6 @@ swift_library(
         "//submodules/Display",
         "//submodules/IosappCore",
         "//submodules/AccountContext",
-        "//submodules/ShareController",
         "//submodules/LegacyUI",
         "//submodules/LegacyMediaPickerUI",
 

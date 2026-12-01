@@ -33,7 +33,6 @@ swift_library(
         "//submodules/IosappUI/Components/ListItemComponentAdaptor",
         "//submodules/IosappUI/Components/PeerInfo/MessagePriceItem",
         "//submodules/UndoUI",
-        "//submodules/ShareController",
     ],
     visibility = [
         "//visibility:public",

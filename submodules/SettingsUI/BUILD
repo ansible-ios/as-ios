@@ -94,6 +94,9 @@ swift_library(
         "//submodules/WebPBinding:WebPBinding",
         "//submodules/Components/ReactionImageComponent:ReactionImageComponent",
         "//submodules/TranslateUI:TranslateUI",
+        "//submodules/IosappUI/Components/Chat/ChatInputDictation",
+        "//submodules/IosappUI/Components/Chat/ChatInputDictationEngine",
+        "//submodules/IosappUI/Components/Settings/SpeechToTextSettingsScreen",
         "//submodules/QrCodeUI:QrCodeUI",
         "//submodules/AnimatedStickerNode:AnimatedStickerNode",
         "//submodules/IosappAnimatedStickerNode:IosappAnimatedStickerNode",
@@ -162,6 +165,7 @@ swift_library(
     deps = [
         ":SettingsUI",
         "//submodules/IosappCore:IosappCore",
+        "//submodules/IosappUIPreferences:IosappUIPreferences",
     ],
 )
 

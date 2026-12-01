@@ -166,6 +166,13 @@ private final class AlertCallRatingComponent: Component {
                 let node = self.diamondButtons[i]
                 node.isSelected = false
             }
+            self.updateStarsAccessibility()
+        }
+        
+        private func updateStarsAccessibility() {
+            for button in self.diamondButtons {
+                button.accessibilityTraits = button.isSelected ? [.button, .selected] : .button
+            }
         }
         
         @objc func diamondPressed(_ sender: HighlightTrackingButton) {
@@ -175,6 +182,7 @@ private final class AlertCallRatingComponent: Component {
                     let node = self.diamondButtons[i]
                     node.isSelected = i <= index
                 }
+                self.updateStarsAccessibility()
             }
         }
         
@@ -188,6 +196,7 @@ private final class AlertCallRatingComponent: Component {
                     let node = self.diamondButtons[i]
                     node.isSelected = i <= index
                 }
+                self.updateStarsAccessibility()
                 if let rating = self.rating {
                     component.completion(rating)
                 }
@@ -201,13 +210,19 @@ private final class AlertCallRatingComponent: Component {
                     button.setImage(UIImage(bundleImageName: "Call/Star")?.withRenderingMode(.alwaysTemplate), for: .normal)
                     button.setImage(UIImage(bundleImageName: "Call/StarHighlighted")?.withRenderingMode(.alwaysTemplate), for: .selected)
                     button.setImage(UIImage(bundleImageName: "Call/StarHighlighted")?.withRenderingMode(.alwaysTemplate), for: [.selected, .highlighted])
+                    button.isAccessibilityElement = true
                 }
+                self.updateStarsAccessibility()
             }
             
             self.component = component
             self.state = state
             
             let environment = environment[AlertComponentEnvironment.self]
+            
+            for i in 0 ..< self.diamondButtons.count {
+                self.diamondButtons[i].accessibilityLabel = environment.strings.VoiceOver_Call_Rating(Int32(i + 1))
+            }
                         
             let buttonCount = CGFloat(self.diamondButtons.count)
             let diamondSize = CGSize(width: 42.0, height: 38.0)

@@ -1,3 +1,4 @@
+import PeerInfoData
 import Foundation
 import UIKit
 import Display

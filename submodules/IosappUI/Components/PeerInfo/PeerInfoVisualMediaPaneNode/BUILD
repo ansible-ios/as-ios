@@ -11,6 +11,7 @@ swift_library(
     ],
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit",
+        "//submodules/IosappUI/Components/AlertComponent",
         "//submodules/AsyncDisplayKit",
         "//submodules/IosappCore",
         "//submodules/IosappPresentationData",
@@ -39,7 +40,6 @@ swift_library(
         "//submodules/IosappUI/Components/EmptyStateIndicatorComponent",
         "//submodules/UIKitRuntimeUtils",
         "//submodules/IosappUI/Components/PeerInfo/PeerInfoPaneNode",
-        "//submodules/ShareController",
         "//submodules/UndoUI",
         "//submodules/IosappUI/Components/PlainButtonComponent",
         "//submodules/Components/ComponentDisplayAdapters",
@@ -60,8 +60,10 @@ swift_library(
         "//submodules/IosappUI/Components/EmojiTextAttachmentView",
         "//submodules/IosappUI/Components/PeerInfo/CollectionTabItemComponent",
         "//submodules/IosappUI/Components/EdgeEffect",
+        "//submodules/IosappUI/Components/GlassControls",
         "//submodules/IosappUI/Components/DustEffect",
         "//submodules/IosappUI/Components/MediaGrid",
+        "//submodules/IosappUI/Components/CoreList",
     ],
     visibility = [
         "//visibility:public",

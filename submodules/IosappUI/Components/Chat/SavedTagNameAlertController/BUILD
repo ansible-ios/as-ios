@@ -11,15 +11,14 @@ swift_library(
     ],
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
-        "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",
         "//submodules/IosappCore:IosappCore",
         "//submodules/AccountContext:AccountContext",
         "//submodules/IosappPresentationData:IosappPresentationData",
         "//submodules/ComponentFlow",
-        "//submodules/Components/MultilineTextComponent",
-        "//submodules/Components/BalancedTextComponent",
         "//submodules/IosappUI/Components/EmojiStatusComponent",
+        "//submodules/IosappUI/Components/AlertComponent",
+        "//submodules/IosappUI/Components/AlertComponent/AlertInputFieldComponent",
     ],
     visibility = [
         "//visibility:public",

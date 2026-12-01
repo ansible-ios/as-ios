@@ -27,6 +27,11 @@ public func pasteFragmentDocument(fromChatInputContent content: ChatInputContent
     )
 }
 
+/// What a native editor host sets as `RichTextEditorView.hostCopyPasteboardTypes`: RTF copied beside Iosapp's own
+/// text type is a Iosapp text, and pastes paragraph for paragraph, blank lines included, as the legacy input pastes it
+/// (#70 review).
+public let richTextEditorHostCopyPasteboardTypes: [String] = [telegramTextPasteboardType]
+
 public func richMessagePasteboardItem(fromInstantPage page: InstantPage) -> [String: Any] {
     let doc = pasteFragmentDocument(fromChatInputContent: chatInputContent(fromInstantPage: page))
     return RichTextEditorClipboard.pasteboardItem(for: doc)

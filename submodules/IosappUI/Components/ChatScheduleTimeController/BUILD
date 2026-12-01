@@ -32,6 +32,7 @@ swift_library(
         "//submodules/Components/ComponentDisplayAdapters",
         "//submodules/Components/ViewControllerComponent",
         "//submodules/Components/SheetComponent",
+        "//submodules/Components/ResizableSheetComponent",
         "//submodules/DatePickerNode",
         "//submodules/IosappUI/Components/ButtonComponent",
         "//submodules/IosappUI/Components/GlassBackgroundComponent",

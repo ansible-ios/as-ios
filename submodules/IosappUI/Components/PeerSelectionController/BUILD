@@ -40,6 +40,7 @@ swift_library(
         "//submodules/IosappUI/Components/EdgeEffect",
         "//submodules/UndoUI",
         "//submodules/IosappUI/Components/GlassBackgroundComponent",
+        "//submodules/IosappUI/Components/ButtonComponent",
     ],
     visibility = [
         "//visibility:public",

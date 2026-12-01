@@ -2,6 +2,7 @@ import Foundation
 internal import IosappApi
 import Postbox
 import SwiftSignalKit
+import MtProtoKit
 import FlatBuffers
 import FlatSerialization
 
@@ -158,58 +159,51 @@ public final class AvailableReactions: Equatable, Codable {
             }
             self.title = try container.decode(String.self, forKey: .title)
             
-            if let staticIconData = try container.decodeIfPresent(Data.self, forKey: .staticIconData) {
-                var byteBuffer = ByteBuffer(data: staticIconData)
-                self.staticIcon = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, staticIconData)
+            if let staticIcon = try container.decodeSerializedMediaFileIfPresent(forKey: .staticIconData, in: "AvailableReactions.Reaction") {
+                self.staticIcon = staticIcon
             } else {
                 let staticIconData = try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: .staticIcon)
                 self.staticIcon = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: staticIconData.data))))
             }
             
-            if let appearAnimationData = try container.decodeIfPresent(Data.self, forKey: .appearAnimationData) {
-                var byteBuffer = ByteBuffer(data: appearAnimationData)
-                self.appearAnimation = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, appearAnimationData)
+            if let appearAnimation = try container.decodeSerializedMediaFileIfPresent(forKey: .appearAnimationData, in: "AvailableReactions.Reaction") {
+                self.appearAnimation = appearAnimation
             } else {
                 let appearAnimationData = try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: .appearAnimation)
                 self.appearAnimation = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: appearAnimationData.data))))
             }
             
-            if let selectAnimationData = try container.decodeIfPresent(Data.self, forKey: .selectAnimationData) {
-                var byteBuffer = ByteBuffer(data: selectAnimationData)
-                self.selectAnimation = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, selectAnimationData)
+            if let selectAnimation = try container.decodeSerializedMediaFileIfPresent(forKey: .selectAnimationData, in: "AvailableReactions.Reaction") {
+                self.selectAnimation = selectAnimation
             } else {
                 let selectAnimationData = try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: .selectAnimation)
                 self.selectAnimation = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: selectAnimationData.data))))
             }
             
-            if let activateAnimationData = try container.decodeIfPresent(Data.self, forKey: .activateAnimationData) {
-                var byteBuffer = ByteBuffer(data: activateAnimationData)
-                self.activateAnimation = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, activateAnimationData)
+            if let activateAnimation = try container.decodeSerializedMediaFileIfPresent(forKey: .activateAnimationData, in: "AvailableReactions.Reaction") {
+                self.activateAnimation = activateAnimation
             } else {
                 let activateAnimationData = try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: .activateAnimation)
                 self.activateAnimation = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: activateAnimationData.data))))
             }
             
-            if let effectAnimationData = try container.decodeIfPresent(Data.self, forKey: .effectAnimationData) {
-                var byteBuffer = ByteBuffer(data: effectAnimationData)
-                self.effectAnimation = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, effectAnimationData)
+            if let effectAnimation = try container.decodeSerializedMediaFileIfPresent(forKey: .effectAnimationData, in: "AvailableReactions.Reaction") {
+                self.effectAnimation = effectAnimation
             } else {
                 let effectAnimationData = try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: .effectAnimation)
                 self.effectAnimation = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: effectAnimationData.data))))
             }
             
-            if let aroundAnimationData = try container.decodeIfPresent(Data.self, forKey: .aroundAnimationData) {
-                var byteBuffer = ByteBuffer(data: aroundAnimationData)
-                self.aroundAnimation = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, aroundAnimationData)
+            if let aroundAnimation = try container.decodeSerializedMediaFileIfPresent(forKey: .aroundAnimationData, in: "AvailableReactions.Reaction") {
+                self.aroundAnimation = aroundAnimation
             } else if let aroundAnimationData = try container.decodeIfPresent(AdaptedPostboxDecoder.RawObjectData.self, forKey: .aroundAnimation) {
                 self.aroundAnimation = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: aroundAnimationData.data))))
             } else {
                 self.aroundAnimation = nil
             }
                 
-            if let centerAnimationData = try container.decodeIfPresent(Data.self, forKey: .centerAnimationData) {
-                var byteBuffer = ByteBuffer(data: centerAnimationData)
-                self.centerAnimation = IosappMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as IosappCore_IosappMediaFile, centerAnimationData)
+            if let centerAnimation = try container.decodeSerializedMediaFileIfPresent(forKey: .centerAnimationData, in: "AvailableReactions.Reaction") {
+                self.centerAnimation = centerAnimation
             } else if let centerAnimationData = try container.decodeIfPresent(AdaptedPostboxDecoder.RawObjectData.self, forKey: .centerAnimation) {
                 self.centerAnimation = IosappMediaFile.Accessor(IosappMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: centerAnimationData.data))))
             } else {
@@ -379,7 +373,8 @@ func _internal_setCachedAvailableReactions(transaction: Transaction, availableRe
     }
 }
 
-func managedSynchronizeAvailableReactions(postbox: Postbox, network: Network) -> Signal<Never, NoError> {
+/// The stars reaction's animation files bundled with the app, stored as the reaction's resources (once per launch).
+func storeBundledStarsReactionFiles(postbox: Postbox) {
     let diamondsReaction = sharedDiamondsReaction
     let mapping: [String: KeyPath<AvailableReactions.Reaction, IosappMediaFile.Accessor>] = [
         "star_reaction_activate.ass": \.activateAnimation,
@@ -404,74 +399,75 @@ func managedSynchronizeAvailableReactions(postbox: Postbox, network: Network) ->
             }
         }
     }
-    
-    let poll = Signal<Never, NoError> { subscriber in
-        let signal: Signal<Never, NoError> = _internal_cachedAvailableReactions(postbox: postbox)
-        |> mapToSignal { current in
-            return (network.request(Api.functions.messages.getAvailableReactions(hash: current?.hash ?? 0))
-            |> map(Optional.init)
-            |> `catch` { _ -> Signal<Api.messages.AvailableReactions?, NoError> in
-                return .single(nil)
-            }
-            |> mapToSignal { result -> Signal<Never, NoError> in
-                return postbox.transaction { transaction -> Signal<Never, NoError> in
-                    guard let result = result else {
-                        return .complete()
-                    }
-                    
-                    switch result {
-                    case let .availableReactions(availableReactionsData):
-                        let (hash, reactions) = (availableReactionsData.hash, availableReactionsData.reactions)
-                        let availableReactions = AvailableReactions(
-                            hash: hash,
-                            reactions: reactions.compactMap(AvailableReactions.Reaction.init(apiReaction:))
-                        )
-                        _internal_setCachedAvailableReactions(transaction: transaction, availableReactions: availableReactions)
-                    case .availableReactionsNotModified:
-                        break
-                    }
-                    
-                    var signals: [Signal<Never, NoError>] = []
-                    
-                    if let availableReactions = _internal_cachedAvailableReactions(transaction: transaction) {
-                        var resources: [MediaResource] = []
-                        
-                        for reaction in availableReactions.reactions {
-                            resources.append(reaction.staticIcon._parse().resource)
-                            resources.append(reaction.appearAnimation._parse().resource)
-                            resources.append(reaction.selectAnimation._parse().resource)
-                            resources.append(reaction.activateAnimation._parse().resource)
-                            resources.append(reaction.effectAnimation._parse().resource)
-                            if let centerAnimation = reaction.centerAnimation {
-                                resources.append(centerAnimation._parse().resource)
-                            }
-                            if let aroundAnimation = reaction.aroundAnimation {
-                                resources.append(aroundAnimation._parse().resource)
-                            }
-                        }
-                        
-                        for resource in resources {
-                            signals.append(
-                                fetchedMediaResource(mediaBox: postbox.mediaBox, userLocation: .other, userContentType: .other, reference: .standalone(resource: resource))
-                                |> ignoreValues
-                                |> `catch` { _ -> Signal<Never, NoError> in
-                                    return .complete()
-                                }
-                            )
-                        }
-                    }
-                    
-                    return combineLatest(signals)
-                    |> ignoreValues
-                }
-                |> switchToLatest
-            })
-        }
-                
-        return signal.start(completed: {
-            subscriber.putCompletion()
-        })
+}
+
+/// One refresh of the available reactions: `messages.getAvailableReactions` (with the stored hash when `sendsHash`),
+/// stored, then every reaction's animation files fetched. The outcome comes once the answer is stored; the fetches go on
+/// in the same signal, which completes after them.
+func synchronizeAvailableReactionsOnce(postbox: Postbox, network: Network, sendsHash: Bool) -> Signal<RefreshOutcome, NoError> {
+    return _internal_cachedAvailableReactions(postbox: postbox)
+    |> mapToSignal { current -> Signal<RefreshAnswer<Api.messages.AvailableReactions>, NoError> in
+        return refreshAnswer(network.request(Api.functions.messages.getAvailableReactions(hash: sendsHash ? (current?.hash ?? 0) : 0)))
     }
+    |> mapToSignal { result -> Signal<RefreshOutcome, NoError> in
+        let answer: Api.messages.AvailableReactions
+        switch result {
+        case let .error(error):
+            return .single(refreshOutcome(failure: error))
+        case let .value(value):
+            answer = value
+        }
+        return postbox.transaction { transaction -> [MediaResource] in
+            switch answer {
+            case let .availableReactions(availableReactionsData):
+                let (hash, reactions) = (availableReactionsData.hash, availableReactionsData.reactions)
+                let availableReactions = AvailableReactions(
+                    hash: hash,
+                    reactions: reactions.compactMap(AvailableReactions.Reaction.init(apiReaction:))
+                )
+                _internal_setCachedAvailableReactions(transaction: transaction, availableReactions: availableReactions)
+            case .availableReactionsNotModified:
+                break
+            }
+            
+            var resources: [MediaResource] = []
+            if let availableReactions = _internal_cachedAvailableReactions(transaction: transaction) {
+                for reaction in availableReactions.reactions {
+                    resources.append(reaction.staticIcon._parse().resource)
+                    resources.append(reaction.appearAnimation._parse().resource)
+                    resources.append(reaction.selectAnimation._parse().resource)
+                    resources.append(reaction.activateAnimation._parse().resource)
+                    resources.append(reaction.effectAnimation._parse().resource)
+                    if let centerAnimation = reaction.centerAnimation {
+                        resources.append(centerAnimation._parse().resource)
+                    }
+                    if let aroundAnimation = reaction.aroundAnimation {
+                        resources.append(aroundAnimation._parse().resource)
+                    }
+                }
+            }
+            return resources
+        }
+        |> mapToSignal { resources -> Signal<RefreshOutcome, NoError> in
+            let fetches = combineLatest(resources.map { resource -> Signal<Never, NoError> in
+                return fetchedMediaResource(mediaBox: postbox.mediaBox, userLocation: .other, userContentType: .other, reference: .standalone(resource: resource))
+                |> ignoreValues
+                |> `catch` { _ -> Signal<Never, NoError> in
+                    return .complete()
+                }
+            })
+            |> ignoreValues
+            return .single(.answered(nextMillis: nil))
+            |> then(refreshQuiet(fetches))
+        }
+    }
+}
+
+func managedSynchronizeAvailableReactions(postbox: Postbox, network: Network) -> Signal<Never, NoError> {
+    storeBundledStarsReactionFiles(postbox: postbox)
+    
+    let poll = synchronizeAvailableReactionsOnce(postbox: postbox, network: network, sendsHash: true)
+    |> ignoreValues
     
     return (
     	poll
