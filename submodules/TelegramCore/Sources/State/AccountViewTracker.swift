@@ -408,6 +408,17 @@ public final class AccountViewTracker {
         self.businessLinksUpdateDisposable?.dispose()
     }
     
+    func invalidateLocalizedUserProfiles() {
+        self.queue.async {
+            for (peerId, context) in self.cachedDataContexts where peerId.namespace == Namespaces.Peer.CloudUser {
+                context.timestamp = nil
+                if !context.viewIds.isEmpty {
+                    self.forceUpdateCachedPeerData(peerId: peerId)
+                }
+            }
+        }
+    }
+
     func reset() {
         self.queue.async {
             self.cachedDataContexts.removeAll()

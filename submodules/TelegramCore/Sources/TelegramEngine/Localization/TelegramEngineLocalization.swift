@@ -31,6 +31,9 @@ public extension TelegramEngine {
 
         public func downloadAndApplyLocalization(accountManager: AccountManager<TelegramAccountManagerTypes>, languageCode: String) -> Signal<Void, DownloadAndApplyLocalizationError> {
             return _internal_downloadAndApplyLocalization(accountManager: accountManager, postbox: self.account.postbox, network: self.account.network, languageCode: languageCode)
+            |> afterCompleted { [weak account = self.account] in
+                account?.viewTracker.invalidateLocalizedUserProfiles()
+            }
         }
         
         public func removeSavedLocalization(languageCode: String) -> Signal<Never, NoError> {
