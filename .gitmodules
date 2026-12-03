@@ -33,7 +33,7 @@
 	url = https://github.com/ansible-ios/as-mtproto-engine.git
 [submodule "third-party/tinyasr/tinyasr"]
 	path = third-party/tinyasr/tinyasr
-	url = https://github.com/dkaraush/tinyasr.git
+	url = https://github.com/ansible-ios/as-tinyasr.git
 [submodule "third-party/tinylid/tinylid"]
 	path = third-party/tinylid/tinylid
-	url = https://github.com/dkaraush/tinylid.git
+	url = https://github.com/ansible-ios/as-tinylid.git
