@@ -203,17 +203,26 @@ final class RefreshExecutorTests: StateSyncTestCase {
         XCTAssertEqual(self.payloads("messages.getStickerSet"), [Api.functions.messages.getStickerSet(stickerset: .inputStickerSetAnimatedEmoji, hash: 9).1.makeData()])
     }
 
-    /// The old path's loop keeps asking with hash 0 (a pin of today's request, which the core path's entry changes).
-    func testTheOldStickerSetLoopAsksWithHashZero() {
+    func testManagedStickerSetChecksTheCachedVersion() {
         self.storeAnimatedEmojiPack(hash: 9)
-        self.server.on("messages.getStickerSet", .result(Api.messages.StickerSet.stickerSetNotModified))
+        self.assertManagedStickerSetRequests(hash: 9, response: .stickerSetNotModified)
+    }
+
+    func testManagedStickerSetRequestsTheFullPackOnCacheMiss() {
+        let set = TruthStickerSet(id: 7101, kind: .emoji)
+        let response = Api.messages.StickerSet.stickerSet(.init(set: TruthApi.stickerSet(set), packs: [], keywords: [], documents: set.documents.map(TruthApi.stickerDocument)))
+        self.assertManagedStickerSetRequests(hash: 0, response: response)
+    }
+
+    private func assertManagedStickerSetRequests(hash: Int32, response: Api.messages.StickerSet) {
+        self.server.on("messages.getStickerSet", .result(response))
         let disposable = managedAnimatedEmojiUpdates(postbox: self.fixture.postbox, network: self.network).start()
         defer {
             disposable.dispose()
         }
 
         XCTAssertTrue(self.server.waitForRequest("messages.getStickerSet"))
-        XCTAssertEqual(self.payloads("messages.getStickerSet"), [Api.functions.messages.getStickerSet(stickerset: .inputStickerSetAnimatedEmoji, hash: 0).1.makeData()])
+        XCTAssertEqual(self.payloads("messages.getStickerSet"), [Api.functions.messages.getStickerSet(stickerset: .inputStickerSetAnimatedEmoji, hash: hash).1.makeData()])
     }
 
     /// As the loop always did, an error runs the follow-up over the cached groups (their icons' documents); the core path

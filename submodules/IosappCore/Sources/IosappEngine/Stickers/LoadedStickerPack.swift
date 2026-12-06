@@ -121,8 +121,8 @@ func storeRemoteStickerPack(transaction: Transaction, info: StickerPackCollectio
     cacheStickerPack(transaction: transaction, info: info, items: items)
 }
 
-func updatedRemoteStickerPack(postbox: Postbox, network: Network, reference: StickerPackReference) -> Signal<(StickerPackCollectionInfo, [StickerPackItem])?, NoError> {
-    return network.request(Api.functions.messages.getStickerSet(stickerset: reference.apiInputStickerSet, hash: 0))
+func updatedRemoteStickerPack(postbox: Postbox, network: Network, reference: StickerPackReference, hash: Int32 = 0) -> Signal<(StickerPackCollectionInfo, [StickerPackItem])?, NoError> {
+    return network.request(Api.functions.messages.getStickerSet(stickerset: reference.apiInputStickerSet, hash: hash))
         |> map(Optional.init)
         |> `catch` { _ -> Signal<Api.messages.StickerSet?, NoError> in
             return .single(nil)

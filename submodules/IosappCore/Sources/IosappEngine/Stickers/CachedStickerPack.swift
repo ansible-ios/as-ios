@@ -236,9 +236,10 @@ func _internal_cachedStickerPack(postbox: Postbox, network: Network, reference: 
             }
             |> mapToSignal { result, loadRemote, previousHash in
                 if loadRemote || forceRemote {
-                    let appliedRemote = updatedRemoteStickerPack(postbox: postbox, network: network, reference: reference)
+                    let validatedHash = loadRemote || ignoreCache ? nil : previousHash
+                    let appliedRemote = updatedRemoteStickerPack(postbox: postbox, network: network, reference: reference, hash: validatedHash ?? 0)
                     |> mapToSignal { result -> Signal<CachedStickerPackResult, NoError> in
-                        if let result = result, result.0.hash == previousHash {
+                        if let result = result, result.0.hash == validatedHash {
                             return .complete()
                         }
                         return postbox.transaction { transaction -> CachedStickerPackResult in
