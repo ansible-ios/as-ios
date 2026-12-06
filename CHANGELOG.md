@@ -10,6 +10,11 @@ repository.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-06
+
+### Fixed
+- Reduce network traffic competing with the For You news feed by validating cached sticker packs at startup.
+
 ## [0.4.3] - 2026-11-12
 
 ### Fixed

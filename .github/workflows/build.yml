@@ -6,15 +6,6 @@ on:
 
   workflow_dispatch:
     inputs:
-      runner_label:
-        description: 'macOS host for the same ARM64 iOS build and native checks.'
-        required: false
-        default: macos-latest
-        type: choice
-        options:
-          - macos-latest
-          - macos-26-intel
-          - macos-15-intel
       publish:
         description: 'Publish the qualified IPA (off keeps artifacts private).'
         required: false
@@ -26,9 +17,7 @@ permissions:
 
 jobs:
   build:
-    # Both supported host architectures cross-compile the same ARM64 iOS target.
-    # A manual Intel host avoids unavailable ARM64 hosted runner capacity.
-    runs-on: ${{ inputs.runner_label || 'macos-latest' }}
+    runs-on: xcode-27
     timeout-minutes: 300
 
     steps:
@@ -44,18 +33,14 @@ jobs:
 
       - name: Set active Xcode path
         run: |
-          set -x
-          sw_vers
-          ls -d /Applications/Xcode*.app || true
-          XCODE_VERSION=$(cat versions.json | python3 -c 'import json,sys;obj=json.load(sys.stdin);print(obj["xcode"]);')
-          echo "versions.json требует Xcode $XCODE_VERSION"
-          if [ -d "/Applications/Xcode_$XCODE_VERSION.app" ]; then
-            sudo xcode-select -s "/Applications/Xcode_$XCODE_VERSION.app/Contents/Developer"
-          else
-            NEWEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
-            echo "::warning::Xcode $XCODE_VERSION отсутствует на бегунке, беру $NEWEST"
-            sudo xcode-select -s "$NEWEST/Contents/Developer"
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])')
+          developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
+          if [[ ! -d "$developer_dir" ]]; then
+            echo "::error::Required Xcode $version is missing from the runner"
+            exit 1
           fi
+          sudo xcode-select --switch "$developer_dir"
           xcodebuild -version
 
       - name: Create canonical source directory
@@ -120,7 +105,6 @@ jobs:
             --keychainPath "$SIGNING_PATH/ci.keychain-db"
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="$BAZEL_USER_ROOT" \
-            --overrideXcodeVersion \
             "${CACHE_ARGS[@]}" \
             build \
             --continueOnError \
