@@ -55,7 +55,7 @@ WR_TEST(testTelegramWidgetIsUnforgeable) {
     CHECK_EQ(env.eval("delete window.TelegramWidget"), std::string("false"));
     CHECK_EQ(env.eval("window.TelegramWidget = 1; typeof TelegramWidget"), std::string("object"));
     CHECK_EQ(env.eval("TelegramWidget === window.TelegramWidget"), std::string("true"));
-    CHECK_EQ(env.eval("typeof window.IosappWidgetConstructor"), std::string("undefined"));
+    CHECK_EQ(env.eval("typeof window.TelegramWidgetConstructor"), std::string("undefined"));
 }
 
 WR_TEST(testCallbackListsAreBounded) {

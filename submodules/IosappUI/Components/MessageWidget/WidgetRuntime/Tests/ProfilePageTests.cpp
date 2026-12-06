@@ -1,5 +1,5 @@
 // The bot's profile page (widget-sandbox bot-profile 733594c; sdk-v1 §2.19, §5.15): the geometry of each place
-// (profile.json tables.surfaces), IosappWidget.surface, a page's context and its resize anchor.
+// (profile.json tables.surfaces), TelegramWidget.surface, a page's context and its resize anchor.
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -68,14 +68,14 @@ WR_TEST(testTheSurfaceTableIsUpstreams) {
 /// A host that says nothing of the place shows a message's widget (sdk-v1 §2.19).
 WR_TEST(testSurfaceIsMessageByDefault) {
     RenderEnv env(kPage);
-    CHECK_EQ(evalIn(env, "IosappWidget.surface"), std::string("message"));
+    CHECK_EQ(evalIn(env, "TelegramWidget.surface"), std::string("message"));
 }
 
 WR_TEST(testSurfaceIsProfileOnAPage) {
     RenderEnv env(kPage, {}, true, [](HostEnv& env) {
         wr::HostState::of(env.ctx()).setContext(env.ctx(), pageContext(twidget::WidgetSurface::Profile, false));
     });
-    CHECK_EQ(evalIn(env, "IosappWidget.surface"), std::string("profile"));
+    CHECK_EQ(evalIn(env, "TelegramWidget.surface"), std::string("profile"));
     CHECK(wr::HostState::of(env.ctx()).isProfilePage());
 }
 
@@ -84,12 +84,12 @@ WR_TEST(testAPageHasNoChatTypeWhateverTheHostPasses) {
     RenderEnv env(kPage, {}, true, [](HostEnv& env) {
         wr::HostState::of(env.ctx()).setContext(env.ctx(), pageContext(twidget::WidgetSurface::Profile, true, "private"));
     });
-    CHECK_EQ(evalIn(env, "String(IosappWidget.chatType === null)"), std::string("true"));
+    CHECK_EQ(evalIn(env, "String(TelegramWidget.chatType === null)"), std::string("true"));
     // The same context in a bubble keeps its chat type.
     RenderEnv bubble(kPage, {}, true, [](HostEnv& env) {
         wr::HostState::of(env.ctx()).setContext(env.ctx(), pageContext(twidget::WidgetSurface::Message, true, "private"));
     });
-    CHECK_EQ(evalIn(bubble, "IosappWidget.chatType"), std::string("private"));
+    CHECK_EQ(evalIn(bubble, "TelegramWidget.chatType"), std::string("private"));
 }
 
 /// Before Start the server sends no flags: no requests, so no viewer and no wallet (sdk-v1 §2.19's table).
@@ -97,7 +97,7 @@ WR_TEST(testAPageBeforeStartHasNoViewerAndNoWallet) {
     RenderEnv env(kPage, {}, true, [](HostEnv& env) {
         wr::HostState::of(env.ctx()).setContext(env.ctx(), pageContext(twidget::WidgetSurface::Profile, false));
     });
-    CHECK_EQ(evalIn(env, "String(IosappWidget.viewer === null && IosappWidget.wallet === null)"), std::string("true"));
+    CHECK_EQ(evalIn(env, "String(TelegramWidget.viewer === null && TelegramWidget.wallet === null)"), std::string("true"));
 }
 
 /// A page grows downward from its top: setResizeAnchor still checks its argument and does nothing there.
@@ -105,13 +105,13 @@ WR_TEST(testAPageIgnoresTheResizeAnchor) {
     RenderEnv env(kPage, {}, true, [](HostEnv& env) {
         wr::HostState::of(env.ctx()).setContext(env.ctx(), pageContext(twidget::WidgetSurface::Profile, false));
     });
-    CHECK_EQ(evalIn(env, "IosappWidget.setResizeAnchor('bottom'); 'ok'"), std::string("ok"));
+    CHECK_EQ(evalIn(env, "TelegramWidget.setResizeAnchor('bottom'); 'ok'"), std::string("ok"));
     CHECK(wr::HostState::of(env.ctx()).resizeAnchor() == wr::ResizeAnchor::Top);
-    CHECK_EQ(evalIn(env, "try { IosappWidget.setResizeAnchor('middle'); 'none' } catch (e) { e instanceof TypeError ? 'TypeError' : String(e) }"),
+    CHECK_EQ(evalIn(env, "try { TelegramWidget.setResizeAnchor('middle'); 'none' } catch (e) { e instanceof TypeError ? 'TypeError' : String(e) }"),
              std::string("TypeError"));
     // A bubble keeps the edge it asks for.
     RenderEnv bubble(kPage);
-    CHECK_EQ(evalIn(bubble, "IosappWidget.setResizeAnchor('bottom'); 'ok'"), std::string("ok"));
+    CHECK_EQ(evalIn(bubble, "TelegramWidget.setResizeAnchor('bottom'); 'ok'"), std::string("ok"));
     CHECK(wr::HostState::of(bubble.ctx()).resizeAnchor() == wr::ResizeAnchor::Bottom);
 }
 

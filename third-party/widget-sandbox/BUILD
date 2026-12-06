@@ -27,7 +27,7 @@ filegroup(
     name = "VersionJSON",
     testonly = True,
     srcs = ["VERSION.json"],
-    visibility = ["//submodules/TelegramUI/Components/MessageWidget:__subpackages__"],
+    visibility = ["//submodules/IosappUI/Components/MessageWidget:__subpackages__"],
 )
 
 # The heavy-box paint limit's fixture (v0.6.0, VENDOR.md), for WidgetRuntime's port of paint-policy.ts.
@@ -35,7 +35,7 @@ filegroup(
     name = "PaintPolicyFixture",
     testonly = True,
     srcs = ["fixtures/paint-policy.json"],
-    visibility = ["//submodules/TelegramUI/Components/MessageWidget:__subpackages__"],
+    visibility = ["//submodules/IosappUI/Components/MessageWidget:__subpackages__"],
 )
 
 # The Intl parity fixture (VENDOR.md), for WidgetRuntime's host and iOS Intl tests.
