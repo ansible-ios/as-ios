@@ -89,7 +89,6 @@ submodules/IosappUI/Components/ChatThemeScreen/Sources/ChatThemeScreen.swift
 submodules/IosappUI/Components/Communities/CommunityEditScreen/Sources/CommunityEditScreen.swift
 submodules/IosappUI/Components/Communities/CommunityViewScreen/Sources/CommunityViewScreen.swift
 submodules/IosappUI/Components/ComposePollScreen/Sources/ComposePollScreen.swift
-submodules/IosappUI/Components/DebugCompanionScreen/Sources/DebugCompanionScreen.swift
 submodules/IosappUI/Components/Diamonds/DiamondsAvatarComponent/Sources/StarsAvatarComponent.swift
 submodules/IosappUI/Components/Diamonds/DiamondsImageComponent/Sources/StarsImageComponent.swift
 submodules/IosappUI/Components/EmojiStatusComponent/Sources/EmojiStatusComponent.swift
@@ -116,15 +115,15 @@ submodules/IosappUI/Components/MediaManager/PeerMessagesMediaPlaylist/Sources/Pe
 submodules/IosappUI/Components/MessageInputPanelComponent/Sources/InputContextQueries.swift
 submodules/IosappUI/Components/MessageInputPanelComponent/Sources/MediaPreviewPanelComponent.swift
 submodules/IosappUI/Components/MultiplexedVideoNode/Sources/SoftwareVideoThumbnailLayer.swift
+submodules/IosappUI/Components/PeerInfo/PeerInfoCommon/Sources/PresentAddMembers.swift
 submodules/IosappUI/Components/PeerInfo/PeerInfoCoverComponent/Sources/PeerInfoCoverComponent.swift
-submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/Panes/PeerInfoGifPaneNode.swift
+submodules/IosappUI/Components/PeerInfo/PeerInfoData/Sources/PeerInfoData.swift
+submodules/IosappUI/Components/PeerInfo/PeerInfoData/Sources/PeerInfoMembers.swift
+submodules/IosappUI/Components/PeerInfo/PeerInfoPanes/Sources/Panes/PeerInfoGifPaneNode.swift
 submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoAvatarTransformContainerNode.swift
-submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoData.swift
 submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoEditingAvatarNode.swift
-submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoMembers.swift
 submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
 submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenAvatarSetup.swift
-submodules/IosappUI/Components/PeerInfo/PeerInfoScreen/Sources/PresentAddMembers.swift
 submodules/IosappUI/Components/PeerInfo/PeerInfoVisualMediaPaneNode/Sources/PeerInfoVisualMediaPaneNode.swift
 submodules/IosappUI/Components/PeerSelectionController/Sources/PeerSelectionController.swift
 submodules/IosappUI/Components/PeerSelectionController/Sources/PeerSelectionControllerNode.swift
@@ -223,13 +222,7 @@ submodules/SettingsUI/Sources/ReactionNotificationSettingsController.swift
 submodules/SettingsUI/Sources/Search/SettingsSearchableItems.swift
 submodules/SettingsUI/Sources/Text Size/TextSizeSelectionController.swift
 submodules/SettingsUI/Sources/ThemePickerGridItem.swift
-submodules/SettingsUI/Sources/Themes/ThemePreviewControllerNode.swift
 submodules/SettingsUI/Sources/Themes/ThemeSettingsController.swift
-submodules/ShareController/Sources/ShareController.swift
-submodules/ShareController/Sources/ShareControllerNode.swift
-submodules/ShareController/Sources/SharePeersContainerNode.swift
-submodules/ShareController/Sources/ShareSearchContainerNode.swift
-submodules/ShareController/Sources/ShareTopicGridItem.swift
 submodules/StatisticsUI/Sources/ChannelStatsController.swift
 submodules/StatisticsUI/Sources/GroupStatsController.swift
 submodules/StatisticsUI/Sources/StatsMessageItem.swift

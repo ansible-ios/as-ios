@@ -8,7 +8,7 @@ import TGUIKit
 import CoreMedia
 import SwiftSignalKit
 import FFMpegBinding
-import Postbox
+import IosappCore
 
 private func SoftwareVideoSource_readPacketCallback(userData: UnsafeMutableRawPointer?, buffer: UnsafeMutablePointer<UInt8>?, bufferSize: Int32) -> Int32 {
     let context = Unmanaged<SoftwareVideoSource>.fromOpaque(userData!).takeUnretainedValue()
@@ -63,7 +63,7 @@ public final class SoftwareVideoSource {
     private var avIoContext: FFMpegAVIOContext?
     private var avFormatContext: FFMpegAVFormatContext?
     private let path: String
-    fileprivate let file: MediaBoxFileCursor?
+    fileprivate let file: EngineMediaBoxFileCursor?
     fileprivate let size: Int32
     
     private let hintVP9: Bool
@@ -86,7 +86,7 @@ public final class SoftwareVideoSource {
         self.unpremultiplyAlpha = unpremultiplyAlpha
         self.useHardwareAcceleration = useHardwareAcceleration
         
-        let file = MediaBoxFileCursor(path: path)
+        let file = EngineMediaBoxFileCursor(path: path)
         self.size = Int32(clamping: file?.size ?? 0)
         self.file = file
         
@@ -432,7 +432,7 @@ public final class SoftwareAudioSource {
     private var avIoContext: FFMpegAVIOContext?
     private var avFormatContext: FFMpegAVFormatContext?
     private let path: String
-    fileprivate let file: MediaBoxFileCursor?
+    fileprivate let file: EngineMediaBoxFileCursor?
     fileprivate let size: Int32
     
     private var hasReadToEnd: Bool = false
@@ -450,7 +450,7 @@ public final class SoftwareAudioSource {
     init(path: String, ignoreEditList: Bool, isPlayback: Bool) {
         let _ = FFMpegMediaFrameSourceContextHelpers.registerFFMpegGlobals
         
-        let file = MediaBoxFileCursor(path: path)
+        let file = EngineMediaBoxFileCursor(path: path)
         self.size = Int32(clamping: file?.size ?? 0)
         self.file = file
         
@@ -635,7 +635,7 @@ final class SoftwareVideoReader {
     private var avIoContext: FFMpegAVIOContext?
     private var avFormatContext: FFMpegAVFormatContext?
     private let path: String
-    fileprivate let file: MediaBoxFileCursor?
+    fileprivate let file: EngineMediaBoxFileCursor?
     fileprivate let size: Int32
     
     private var didSendEndToEncoder: Bool = false
@@ -655,7 +655,7 @@ final class SoftwareVideoReader {
     public init(path: String, hintVP9: Bool, passthroughDecoder: Bool = false) {
         let _ = FFMpegMediaFrameSourceContextHelpers.registerFFMpegGlobals
         
-        let file = MediaBoxFileCursor(path: path)
+        let file = EngineMediaBoxFileCursor(path: path)
         self.size = Int32(clamping: file?.size ?? 0)
         self.file = file
         
@@ -863,10 +863,10 @@ public final class FFMpegMediaInfo {
 }
 
 private final class FFMpegMediaInfoExtractContext {
-    let file: MediaBoxFileCursor
+    let file: EngineMediaBoxFileCursor
     let size: Int
     
-    init(file: MediaBoxFileCursor, size: Int) {
+    init(file: EngineMediaBoxFileCursor, size: Int) {
         self.file = file
         self.size = size
     }
@@ -897,7 +897,7 @@ private func FFMpegMediaInfoExtractContextSeekCallback(userData: UnsafeMutableRa
 public func extractFFMpegMediaInfo(path: String) -> FFMpegMediaInfo? {
     let _ = FFMpegMediaFrameSourceContextHelpers.registerFFMpegGlobals
     
-    guard let file = MediaBoxFileCursor(path: path) else {
+    guard let file = EngineMediaBoxFileCursor(path: path) else {
         return nil
     }
     let size = Int32(clamping: file.size)

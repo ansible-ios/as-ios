@@ -39,8 +39,6 @@ submodules/IosappPresentationData/Sources/PresentationData.swift
 submodules/IosappUI/Components/Chat/ChatMessageBubbleItemNode/Sources/ChatMessageBubbleItemNode.swift
 submodules/IosappUI/Components/Chat/ChatRecentActionsController/Sources/ChatRecentActionsHistoryTransition.swift
 submodules/IosappUI/Components/ChatEntityKeyboardInputNode/Sources/ChatEntityKeyboardInputNode.swift
-submodules/IosappUI/Components/DebugCompanionScreen/Sources/CompanionCatalog.swift
-submodules/IosappUI/Components/DebugCompanionScreen/Sources/DebugCompanionScreen.swift
 submodules/IosappUI/Components/EmojiStatusComponent/Sources/EmojiStatusComponent.swift
 submodules/IosappUI/Components/EmojiTextAttachmentView/Sources/EmojiTextAttachmentView.swift
 submodules/IosappUI/Components/EntityKeyboard/Sources/EmojiPagerContentSignals.swift
@@ -88,8 +86,6 @@ submodules/PassportUI/Sources/SecureIdLocalResource.swift
 submodules/PhotoResources/Sources/PassResources.swift
 submodules/PhotoResources/Sources/PhotoResources.swift
 submodules/PremiumUI/Sources/PremiumIntroScreen.swift
-submodules/ShareController/Sources/ShareController.swift
-submodules/ShareController/Sources/ShareControllerNode.swift
 submodules/ShareItems/Sources/ShareItems.swift
 submodules/StatisticsUI/Sources/ChannelStatsController.swift
 submodules/StickerResources/Sources/StickerResources.swift
