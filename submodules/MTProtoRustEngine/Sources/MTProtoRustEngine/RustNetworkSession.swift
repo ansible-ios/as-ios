@@ -265,7 +265,7 @@ final class RustNetworkSession: NetworkEngineSession, RustEngineEventHandler {
             if let engine = self.engine, !self.isCdn {
                 mt_session_set_transport(engine, handle, UInt8(MTTransportAuto), self.httpPort)
                 if #available(macOS 10.14, iOS 12.0, *) {
-                    RustNetworkSession.setWebEndpoint(engine: engine, handle: handle, isTestingEnvironment: context.isTestingEnvironment)
+                    RustNetworkSession.setWebEndpoint(engine: engine, handle: handle, datacenterId: datacenterId, isMain: self.isMain, isTestingEnvironment: context.isTestingEnvironment)
                 }
             }
         }
@@ -1925,13 +1925,16 @@ extension RustNetworkSession {
 
     static var webEndpointOverride: (host: String, port: UInt16, path: String, wsPath: String, address: String)?
 
-    static func setWebEndpoint(engine: OpaquePointer, handle: MTSessionHandle, isTestingEnvironment: Bool) {
-        guard let override = RustNetworkSession.webEndpointOverride else {
-            mt_session_use_telegram_web(engine, handle, isTestingEnvironment ? 1 : 0)
+    static func setWebEndpoint(engine: OpaquePointer, handle: MTSessionHandle, datacenterId: Int, isMain: Bool, isTestingEnvironment: Bool) {
+        let front = webEndpointOverride ?? rustEngineWebHost(datacenterId: datacenterId, isMain: isMain).map {
+            (host: $0, port: UInt16(443), path: isTestingEnvironment ? "/apiw1_test" : "/apiw1", wsPath: "/apiws", address: "")
+        }
+        guard let front else {
+            mt_session_set_web_endpoint(engine, handle, nil)
             return
         }
         let arena = RustEngineArena()
-        var endpoint = MTWebEndpoint(host: arena.string(override.host), port: override.port, path: arena.string(override.path), address: arena.string(override.address), ws_path: arena.string(override.wsPath))
+        var endpoint = MTWebEndpoint(host: arena.string(front.host), port: front.port, path: arena.string(front.path), address: arena.string(front.address), ws_path: arena.string(front.wsPath))
         withExtendedLifetime(arena) {
             mt_session_set_web_endpoint(engine, handle, &endpoint)
         }

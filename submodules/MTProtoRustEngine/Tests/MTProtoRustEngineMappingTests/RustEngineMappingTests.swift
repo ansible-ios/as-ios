@@ -2,6 +2,15 @@ import XCTest
 @testable import MTProtoRustEngineMapping
 
 final class RustEngineMappingTests: XCTestCase {
+    func testAnsibleWebFronts() {
+        for dc in 1...5 {
+            XCTAssertEqual(rustEngineWebHost(datacenterId: dc, isMain: true), "dws\(dc).web.ansible.su")
+            XCTAssertEqual(rustEngineWebHost(datacenterId: dc, isMain: false), "dws\(dc)-1.web.ansible.su")
+        }
+        XCTAssertNil(rustEngineWebHost(datacenterId: 0, isMain: true))
+        XCTAssertNil(rustEngineWebHost(datacenterId: 6, isMain: false))
+    }
+
     func testRequestFlagsAlwaysDelegateRetryDecisions() {
         let flags = rustEngineRequestFlags(wantsQuickAck: false, wantsProgress: false, needsTimeoutTimer: false, withoutUpdates: false, isLaunchLead: false)
         XCTAssertEqual(flags, RustEngineRequestFlags.delegateRetryDecisions)

@@ -22,6 +22,15 @@ public enum RustEngineSessionRole: UInt8, Equatable {
     case cdn = 3
 }
 
+/// The Ansible ingress publishes one main and one transfer front for each DC.
+public func rustEngineWebHost(datacenterId: Int, isMain: Bool) -> String? {
+    guard (1...5).contains(datacenterId) else {
+        return nil
+    }
+    let suffix = isMain ? "" : "-1"
+    return "dws\(datacenterId)\(suffix).web.ansible.su"
+}
+
 /// Bits of `MTEvent.flags` for `MTEventKindConnectionState`.
 public struct RustEngineConnectionFlags: Equatable {
     public var isNetworkAvailable: Bool
